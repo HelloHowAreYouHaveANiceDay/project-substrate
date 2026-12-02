@@ -49,3 +49,37 @@ def test_smoke_view_script_and_plan_note():
     s = read(EC, "kit", "smoke_view.cs")
     assert "ViewDrafting.Create" in s and "NewDetailCurve" in s
     assert ":" in read(EC, "templates", "MODEL-PLAN.md") and "no `:`" in read(EC, "templates", "MODEL-PLAN.md")
+
+
+def test_layouts_have_no_static_drawings_disclaimer():
+    for name in ("layout-ansi-b.json", "layout-arch-d.json"):
+        lay = json.loads(read(EC, "sheet", name))
+        for st in lay["static"]:
+            assert "drawings as retrieved" not in st.get("text", ""), name
+        assert "disclaimer" in lay["fields"], name
+
+
+def _std(tmp_path, sources=None):
+    std = {"extends": os.path.join(EC, "firm.json"), "profile": "ec-model@" + json.loads(read(EC, "check.json"))["version"],
+           "layout": "ansi-b", "sheet": {"size_in": [17, 11], "set": ["A-101"]}}
+    if sources:
+        std["sheet"]["disclaimer_sources"] = sources
+    (tmp_path / "model" / "standards").mkdir(parents=True)
+    (tmp_path / "reference").mkdir()
+    p = tmp_path / "model" / "standards" / "standard.json"
+    p.write_text(json.dumps(std), encoding="utf-8")
+    return p
+
+
+def test_disclaimer_mentions_drawings_without_drawing_rows_warns(tmp_path):
+    p = _std(tmp_path, "public records, lidar and drawings as retrieved")
+    (tmp_path / "reference" / "manifest.csv").write_text("id,doc_type\nR001,report\n", encoding="utf-8")
+    res = cs.run(str(p), str(tmp_path), final=False)
+    assert any("drawings" in w for w in res["warnings"]), res
+
+
+def test_disclaimer_with_drawing_row_is_clean(tmp_path):
+    p = _std(tmp_path, "public records, lidar and drawings as retrieved")
+    (tmp_path / "reference" / "manifest.csv").write_text("id,doc_type\nR001,drawing\n", encoding="utf-8")
+    res = cs.run(str(p), str(tmp_path), final=False)
+    assert not any("drawings" in w for w in res["warnings"]), res
