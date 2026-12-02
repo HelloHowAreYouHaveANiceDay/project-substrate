@@ -1,4 +1,10 @@
 #!/usr/bin/env python3
+# /// script
+# requires-python = ">=3.10"
+# dependencies = [
+#   "shapely",
+# ]
+# ///
 """prep_polygons.py -- simplify and split polygons so subdiv_tiled.cs never has to skip one.
 
   uv run --no-project --with shapely python .standards/project-core/kit/prep_polygons.py in.geojson out.geojson \

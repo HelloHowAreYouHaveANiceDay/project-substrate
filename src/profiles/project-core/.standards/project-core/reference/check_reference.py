@@ -3,6 +3,7 @@
 
 Stdlib only. Usage:
   python check_reference.py <project-root> [--standard FILE] [--fill-hashes] [--json]
+                            [--fix-cells [--write]] [--suggest-issuers]
 
 Checks (each finding has a code; errors fail the run, exit 1):
   name        file names match <yyyy-mm-dd>_<issuer>_<doc-type>_<short>.<ext>, known issuer and doc type
@@ -17,6 +18,9 @@ Checks (each finding has a code; errors fail the run, exit 1):
   scratch     a source or path points into a scratch/temp dir (scratch never holds the only copy)
 
 --fill-hashes writes sha256/bytes into rows whose sha256 cell is EMPTY (intake). It never overwrites a hash.
+--fix-cells rewrites a row's date/issuer/doc_type cells from its file name (dry run: lists the changes; add --write to apply).
+--suggest-issuers lists issuer ids used in file names (and manifest cells) that the standard does not know, as a
+  ready-to-paste block for reference/standard.json. It does not change any file.
 """
 import argparse
 import csv
@@ -196,7 +200,7 @@ def check_names(files, std, rep):
         if m["issuer"] not in issuers:
             rep.err("name", rel, f"unknown issuer '{m['issuer']}' (add it to the project standard.json issuers)")
         if m["doctype"] not in types:
-            rep.err("name", rel, f"unknown doc type '{m['doctype']}'")
+            rep.err("name", rel, f"unknown doc type '{m['doctype']}' (allowed: {', '.join(sorted(types))})")
 
 
 def read_manifest(root, std, rep):
@@ -237,7 +241,8 @@ def check_manifest(root, rows, files, std, rep, fill):
         for col, enum in (("issuer", std["issuers"]), ("doc_type", std["doc_types"]),
                           ("terms", std["terms"]), ("tier", std["tiers"])):
             if r.get(col, "") not in enum:
-                rep.err("manifest", where, f"{col} '{r.get(col, '')}' not in the standard")
+                allowed = f" (allowed: {', '.join(sorted(enum))})" if col == "doc_type" else ""
+                rep.err("manifest", where, f"{col} '{r.get(col, '')}' not in the standard{allowed}")
         if r.get("kind", "") not in std["kinds"]:
             rep.err("manifest", where, f"kind '{r.get('kind', '')}' not in {std['kinds']}")
         if not (r.get("title") or "").strip():
@@ -306,6 +311,38 @@ def check_manifest(root, rows, files, std, rep, fill):
     return changed
 
 
+def fix_cells(root, std, rows):
+    """Set date/issuer/doc_type of each row from its file name. Returns [(row id, column, old, new)]."""
+    pat = re.compile(std["naming"]["pattern"])
+    changes = []
+    for r in rows:
+        lp = norm((r.get("local_path") or "").strip())
+        if not lp:
+            continue
+        m = pat.match(lp.rsplit("/", 1)[-1])
+        if not m:
+            continue
+        for col, grp in (("date", "date"), ("issuer", "issuer"), ("doc_type", "doctype")):
+            if r.get(col, "") != m[grp]:
+                changes.append((r.get("id", ""), col, r.get(col, ""), m[grp]))
+                r[col] = m[grp]
+    return changes
+
+
+def suggest_issuers(files, rows, std):
+    """Issuer ids found in names (and manifest cells) that the standard does not know, sorted."""
+    pat = re.compile(std["naming"]["pattern"])
+    found = set()
+    for rel in files:
+        m = pat.match(rel.rsplit("/", 1)[-1])
+        if m:
+            found.add(m["issuer"])
+    for r in rows:
+        if r.get("issuer"):
+            found.add(r["issuer"])
+    return sorted(i for i in found if i not in std["issuers"])
+
+
 def write_manifest(root, std, rows, header):
     cols = header if all(c in header for c in REQUIRED_COLUMNS) else COLUMNS
     if "bytes" not in cols:
@@ -322,23 +359,52 @@ def main(argv=None):
     ap.add_argument("root", help="project root (the folder that holds reference/)")
     ap.add_argument("--standard", help="standard JSON (default: <root>/reference/standard.json over the firm default)")
     ap.add_argument("--fill-hashes", action="store_true", help="fill EMPTY sha256/bytes cells at intake")
+    ap.add_argument("--fix-cells", action="store_true",
+                    help="rewrite date/issuer/doc_type cells from the file name (dry run unless --write)")
+    ap.add_argument("--write", action="store_true", help="with --fix-cells: apply the changes to manifest.csv")
+    ap.add_argument("--suggest-issuers", action="store_true",
+                    help="list issuer ids in names that the standard does not know, as a paste-ready block")
     ap.add_argument("--json", action="store_true", help="print the report as JSON")
     a = ap.parse_args(argv)
+    if a.write and not a.fix_cells:
+        ap.error("--write only goes with --fix-cells")
     root = os.path.abspath(a.root)
     std, chain = resolve_standard(root, a.standard)
     rep = Report()
     files = walk_reference(root, std, rep)
     check_names(files, std, rep)
     rows, header = read_manifest(root, std, rep)
+    fixes, suggested = [], []
+    if a.fix_cells:
+        fixes = fix_cells(root, std, rows)
+        if fixes and a.write:
+            write_manifest(root, std, rows, header)
+    if a.suggest_issuers:
+        suggested = suggest_issuers(files, rows, std)
     if rows or header:
         if check_manifest(root, rows, files, std, rep, a.fill_hashes):
             write_manifest(root, std, rows, header)
     result = {"ok": not rep.errors, "root": norm(root), "standard_chain": [norm(c) for c in chain],
               "files": len(files), "rows": len(rows),
               "errors": rep.errors, "warnings": rep.warnings}
+    if a.fix_cells:
+        result["fix_cells"] = {"written": bool(a.write), "changes": [
+            {"id": i, "column": c, "old": o, "new": n} for i, c, o, n in fixes]}
+    if a.suggest_issuers:
+        result["suggested_issuers"] = suggested
     if a.json:
         print(json.dumps(result, indent=2))
     else:
+        for i, c, o, n in fixes:
+            print(f"{'fixed' if a.write else 'would fix'} {i}: {c} '{o}' -> '{n}'")
+        if fixes and not a.write:
+            print("(dry run: add --write to apply)")
+        if a.suggest_issuers:
+            if suggested:
+                print("# unknown issuers: paste into reference/standard.json and describe each")
+                print(json.dumps({"issuers": {i: "TODO describe" for i in suggested}}, indent=2))
+            else:
+                print("# no unknown issuers")
         for e in rep.errors:
             print(f"ERROR {e['code']:9} {e['where']}: {e['msg']}")
         for w in rep.warnings:

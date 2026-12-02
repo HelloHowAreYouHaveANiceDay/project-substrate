@@ -1,4 +1,10 @@
 #!/usr/bin/env python3
+# /// script
+# requires-python = ">=3.10"
+# dependencies = [
+#   "pillow",
+# ]
+# ///
 """contact.py -- tile every PNG/JPG in a directory into one labelled contact sheet.
 
   uv run --no-project --with pillow python .standards/project-core/kit/contact.py <dir> [--out <dir>/contact.png]
