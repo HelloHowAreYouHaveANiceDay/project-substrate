@@ -1,0 +1,14 @@
+{
+  "sheets": [
+    {
+      "number": "A-001",
+      "name": "Sample sheet",
+      "project": "Sample project",
+      "site": "1 Example Parkway (fictional)",
+      "status": "ISSUE 0 - SAMPLE",
+      "data": ["Parcel: SAMPLE-001", "Zoning: R-1 (sample)", "Source: sample data, not a real site"],
+      "date": "2026-01-01",
+      "scale": "1\" = 40'-0\""
+    }
+  ]
+}

@@ -3,7 +3,7 @@
 The generic layer of an agentic, bim-cli powered project: skeleton, reference-folder tools, export checks, QA
 checklist, templates, agent fragments and the pinned exec runner.
 
-## Unreleased (for 1.2.1)
+## 1.2.1
 
 - `kit/run.py`: `--allow-no-doc` passthrough (scripts that run with no active document, such as `sheet/new_project.cs`). A relative
   `--log` now resolves against the project root (nearest parent of the cwd with `project.json`; the cwd if none) instead of the cwd,

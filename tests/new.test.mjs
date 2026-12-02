@@ -55,7 +55,7 @@ test('describe --json lists types and released profiles', () => {
   assert.equal(r.status, 0, r.stderr);
   const j = JSON.parse(r.stdout);
   assert.ok(j.types.some((t) => t.type === 'core' && t.released));
-  assert.deepEqual(j.profiles['project-core'], ['1.0.0', '1.1.0', '1.2.0']);
+  assert.deepEqual(j.profiles['project-core'], ['1.0.0', '1.1.0', '1.2.0', '1.2.1']);
 });
 
 test('adopt needs --dry-run, and lists moves, adds and conflicts for an existing project', () => {
