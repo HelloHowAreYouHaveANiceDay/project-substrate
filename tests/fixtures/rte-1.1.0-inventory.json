@@ -1,0 +1,81 @@
+{
+  "ok": true,
+  "bound": 35,
+  "refused": [],
+  "key_params": 6,
+  "view_templates": [
+    "EC-Site 200",
+    "EC-Site Enlarged",
+    "EC-Topo",
+    "EC-Confidence",
+    "EC-Phase",
+    "EC-Plan 1/4",
+    "EC-RCP",
+    "EC-Roof",
+    "EC-Elevation",
+    "EC-Section",
+    "EC-Axon",
+    "EC-Perspective"
+  ],
+  "schedules": [
+    "EC Conflicts",
+    "EC Sources"
+  ],
+  "text_type": "Schedule Default 3/32 in",
+  "phases": "Existing|Proposed|Remodel",
+  "legends": [
+    "EC Legend"
+  ],
+  "wall_types": [
+    "EC-Ext 6in generic"
+  ],
+  "roof_types": [
+    "EC-Roof gable",
+    "EC-Roof hip"
+  ],
+  "floor_types": [
+    "EC-Floor slab 4in"
+  ],
+  "families": [
+    "EC-Door 3070",
+    "EC-Window 4030",
+    "EC-BuildingTag",
+    "EC Viewport Title"
+  ],
+  "filters": [
+    "ECF-Type-A",
+    "ECF-Type-B",
+    "ECF-Type-C",
+    "ECF-Type-D",
+    "ECF-Support",
+    "ECF-Context",
+    "ECF-Conf-measured",
+    "ECF-Conf-drawn",
+    "ECF-Conf-inferred",
+    "ECF-Conf-assumed"
+  ],
+  "graphics": [
+    "Roofs",
+    "Walls",
+    "Floors",
+    "Rooms",
+    "GenericModel",
+    "Planting",
+    "Toposolid",
+    "Doors",
+    "Windows",
+    "EC-PropertyLine"
+  ],
+  "seed_schedules": [
+    "EC Seed Schedule",
+    "EC Sheet List"
+  ],
+  "blank_row": {
+    "EC Seed Schedule": "off (by schedule_ui.py)",
+    "EC Sheet List": "off (by schedule_ui.py)",
+    "EC Conflicts": "off (by schedule_ui.py)",
+    "EC Sources": "off (by schedule_ui.py)"
+  },
+  "hand_steps": [],
+  "warnings": []
+}

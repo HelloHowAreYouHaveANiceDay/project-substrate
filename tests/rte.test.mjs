@@ -56,6 +56,10 @@ test('once ec-model is released, its newest release carries the .rte byte for by
   const vf = path.join(REPO, 'profiles', 'ec-model', 'VERSIONS');
   if (!fs.existsSync(vf)) return ctx.skip('ec-model is not released yet');
   const vs = fs.readFileSync(vf, 'utf8').trim().split('\n');
+  // a rebuilt .rte is listed under "## Unreleased" until release.mjs cuts the next version: nothing to compare yet
+  const cl = fs.readFileSync(path.join(REPO, 'profiles', 'ec-model', 'CHANGELOG.md'), 'utf8');
+  const unreleased = (cl.split(/^## /m).find((s) => s.startsWith('Unreleased')) || '');
+  if (/`\.rte`|\.rte\b/.test(unreleased)) return ctx.skip('the .rte is rebuilt under Unreleased: compared once ec-model is released');
   const rel = path.join(REPO, 'profiles', 'ec-model', vs[vs.length - 1], '.standards', 'ec-model', 'revit', 'EC-Template-2026.rte');
   assert.ok(fs.existsSync(rel), 'the release lacks the .rte');
   assert.equal(sha(fs.readFileSync(rel)), sha(fs.readFileSync(RTE)), 'released .rte differs from src');

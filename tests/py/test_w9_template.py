@@ -75,3 +75,28 @@ def test_inventory_fixture_from_the_live_template_run():
     assert len(inv["view_templates"]) == 12 and "EC Conflicts" in inv["schedules"]
     assert "EC Seed Schedule" in inv["seed_schedules"] and "EC Sheet List" in inv["seed_schedules"]
     assert inv["bound"] >= 24
+
+
+def test_shell_from_footprint_opens_its_own_transaction_before_its_subtransactions():
+    # live smoke finding: exec skips its auto transaction for a script that writes `new Transaction`, and a SubTransaction
+    # needs an open Transaction ("A sub-transaction can only be active inside an open Transaction")
+    s = read("kit", "shell_from_footprint.cs")
+    assert s.index("new Transaction(doc") < s.index("new SubTransaction(doc")
+    assert s.count("new Transaction(doc") == 1, "a second Transaction inside the first would throw"
+    assert "tx.Commit()" in s and "tx.RollBack()" in s
+
+
+def test_schedule_ui_script_and_open_helper_exist():
+    ui = read("revit", "schedule_ui.py")
+    assert "Blank row before data" in ui and "--check" in ui and 'backend="win32"' in ui
+    op = read("revit", "schedule_open.cs")
+    assert "RequestViewChange" in op
+    compile(ui, "schedule_ui.py", "exec")
+
+
+def test_label_families_are_committed_and_have_no_host_path():
+    for f in ("EC-BuildingTag.rfa", "EC Viewport Title.rfa"):
+        p = os.path.join(EC, "revit", "families", f)
+        b = open(p, "rb").read()
+        assert b[:8] == bytes([0xd0, 0xcf, 0x11, 0xe0, 0xa1, 0xb1, 0x1a, 0xe1]), f
+        assert 100_000 < len(b) < 5_000_000
