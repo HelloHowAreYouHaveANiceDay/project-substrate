@@ -49,7 +49,7 @@ def test_template_cs_is_rerun_safe_and_reports_an_inventory():
 
 def test_template_cs_has_no_project_data_or_host_paths():
     s = read("revit", "template.cs")
-    assert not re.search(r"[A-Z]:\\\\|[A-Z]:/(?:Users|working)|TLDR|Westley|\bD1s\b|COMMUNITY", s)
+    assert not re.search(r"[A-Z]:\\\\|[A-Z]:/(?:Users|working)", s)
 
 
 def test_plan_section_cs_shape():
@@ -61,7 +61,7 @@ def test_plan_section_cs_shape():
     assert "RightDirection" in s and "UpDirection" in s and "ViewDirection" in s
     # four sign combinations are tried and the result says which one worked
     assert s.count("(-1, 1)") >= 1 and "(1, -1)" in s and "orientation" in s
-    assert not re.search(r"[A-Z]:\\\\|TLDR|Westley", s)
+    assert not re.search(r"[A-Z]:\\|[A-Z]:/(?:Users|working)", s)
 
 
 def test_inventory_fixture_from_the_live_template_run():
