@@ -3,6 +3,15 @@
 The generic layer of an agentic, bim-cli powered project: skeleton, reference-folder tools, export checks, QA
 checklist, templates, agent fragments and the pinned exec runner.
 
+## Unreleased (for 1.2.1)
+
+- `kit/run.py`: `--allow-no-doc` passthrough (scripts that run with no active document, such as `sheet/new_project.cs`). A relative
+  `--log` now resolves against the project root (nearest parent of the cwd with `project.json`; the cwd if none) instead of the cwd,
+  and the log path is printed to stderr after every run.
+- `reference/build_package.py`: each PDF is probed with `bim pdf info` first. An unreadable one is listed as "not paginated:
+  unreadable PDF (<error>)", left out of the merge and counted as `skipped` in the summary; `--strict` keeps the old abort.
+- `reference/reference-standard.json`: new `plan` doc type (adopted or draft plan: general plan, housing element, specific plan).
+
 ## 1.2.0
 
 - `kit/run.py`: `--no-transaction` (passthrough to exec for saves, family loads and `OpenAndActivateDocument`; refused with
