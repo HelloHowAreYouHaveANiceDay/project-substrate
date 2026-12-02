@@ -1,0 +1,9 @@
+{
+  "kit": "https://raw.githubusercontent.com/HelloHowAreYouHaveANiceDay/standards/main",
+  "profiles": {
+    "base": "1.0.0",
+    "sdlc-docs": "1.1.0",
+    "repo-gate": "2.0.0",
+    "ci-local": "1.6.0"
+  }
+}

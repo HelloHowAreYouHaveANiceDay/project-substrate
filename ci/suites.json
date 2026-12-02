@@ -1,0 +1,11 @@
+{
+  "schema": "ci-local/1",
+  "os_required": "any",
+  "toolchain": { "node": "20" },
+  "setup": [],
+  "suites": [
+    { "id": "standards", "run": ["node .standards/check.mjs"], "required": true, "os": "any", "timeout_min": 10 },
+    { "id": "privacy", "run": ["node scripts/privacy.mjs"], "required": true, "os": "any", "timeout_min": 5 },
+    { "id": "secret-scan", "run": ["node ci/scripts/secret-scan.mjs"], "required": true, "os": "any", "timeout_min": 5 }
+  ]
+}
