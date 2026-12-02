@@ -26,7 +26,7 @@ Written after the research synthesis and before any geometry. The BRIEF wins ove
 <existing, demolished, remodel phases and how they map to `EC_RemodelPhase`>
 
 ## Sheet set
-<sheet numbers and names in issue order (`sheet.set`), with planned sheets marked>
+<sheet numbers and names in issue order (`sheet.set`), with planned sheets marked; no `:` in sheet names, Revit rejects it>
 
 ## Slices
 <numbered build slices, each with its inputs, output and check>
