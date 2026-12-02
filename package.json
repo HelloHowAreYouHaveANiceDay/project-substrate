@@ -8,7 +8,7 @@
   "engines": { "node": ">=20" },
   "scripts": {
     "test": "node --test \"tests/*.test.mjs\"",
-    "test:py": "uv run --no-project --with pytest --with pypdf --with pillow --with pymupdf pytest tests/py"
+    "test:py": "uv run --no-project --with pytest --with pypdf --with pillow --with pymupdf --with laspy --with lazrs --with numpy pytest tests/py"
   },
   "devDependencies": {
     "standards": "github:HelloHowAreYouHaveANiceDay/standards#c6b409f4cf15923bae7c7345feab1d08a6b1dc62"
