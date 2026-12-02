@@ -1,0 +1,18 @@
+{
+  "doc": "Firm defaults for design-project projects. Placeholders only: the public default carries no firm name or logo. Precedence: firm < client < project; objects merge key by key, scalars and lists replace, a key ending '+' appends to a list.",
+  "firm": { "name": "FIRM NAME", "short": "FIRM", "logo": null, "web": "firm.example.org" },
+  "sheet": { "size_in": [36, 24], "set": [] },
+  "frame": {
+    "family": "STD Frame",
+    "replaces": [],
+    "origin_offset_ft": [0, 0],
+    "border": { "inset_in": 0.5, "style": "<Medium Lines>" }
+  },
+  "export": {
+    "media_box_pt": [2592, 1728],
+    "media_box_tol_pt": 0.5,
+    "raster_images_per_page": 0,
+    "raster_waivers": []
+  },
+  "gate": { "waivers": [] }
+}

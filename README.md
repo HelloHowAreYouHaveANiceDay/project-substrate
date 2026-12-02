@@ -5,7 +5,7 @@ standards-format kit that gives every agent-run, bim-cli powered project the sam
 agent rules. Public, Apache-2.0.
 
 **Status:** `project-core@1.0.0` is released. The `ec-model` overlay scaffold is in but not released yet: `new`
-snapshots the working copy as `ec-model@0.0.0`. The Revit scripts, lidar kit, `.rte`, `design-project` overlay and
+snapshots the working copy as `ec-model@0.0.0`. `design-project@0.1.0` is released (thin: schema, templates, checklist, agent rules; no stamp scripts). The `.rte` and
 skills land in later slices.
 
 ## What is here
