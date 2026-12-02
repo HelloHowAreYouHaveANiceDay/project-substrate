@@ -9,6 +9,8 @@ Run it before every issue and record the results in `model/REVIEW.md`. Pair it w
 - **Levels and datum:** ground elevation and level heights are in the project datum from `crs`.
 - **Parameters:** `EC_*` parameters are bound on every category in `params/bindings.json`; none are blank on modeled elements.
 - **Counts:** building, unit and sheet counts equal the plan (`MODEL-PLAN.md`) or the difference is logged.
+- **No bulk SketchPlane deletes:** toposolid sketch planes belong to the toposolid; deleting every `SketchPlane` deletes the host toposolid and its subdivisions. Delete only planes you made.
+- **Survival counts:** run `kit/qa_counts.cs` (toposolids, subdivisions, rooms, roofs, sheets) after each kit step, saving the JSON, and pass the previous file as `expect` on the next run. Any drop fails.
 - **Warnings:** `bim revit warning list` is clean or every remaining warning is explained in `model/LOG.md`.
 - **Context:** context-only elements have `EC_Context` set and are not counted in site totals.
 - **Backups:** the saved model's sha256 is in `model/MODEL.sha256`.
