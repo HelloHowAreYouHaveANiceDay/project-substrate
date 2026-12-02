@@ -183,7 +183,10 @@ def find_layout(root, name):
 def set_entry(e):
     if isinstance(e, str):
         return e, False
-    return str(e.get("number", "")), bool(e.get("planned"))
+    n = str(e.get("number", ""))
+    if ":" in str(e.get("name", "")):
+        n = n + " " + str(e["name"])  # surfaces the bad name in the ':' check
+    return n, bool(e.get("planned"))
 
 
 def group_of(number):
@@ -196,6 +199,8 @@ def check_set(std, final):
     entries = [set_entry(e) for e in std.get("sheet", {}).get("set", [])]
     seen = set()
     for n, planned in entries:
+        if ":" in n:
+            errs.append("sheet.set: %r contains ':' (Revit rejects it in sheet names and numbers)" % n)
         if not n:
             errs.append("sheet.set: entry without a number")
         if n in seen:

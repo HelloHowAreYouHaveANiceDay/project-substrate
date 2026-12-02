@@ -4,6 +4,13 @@ The existing-conditions overlay: sheet layouts (ANSI B 11x17, Arch D), the title
 `EC-Template-2026.rte`, `EC_*` shared parameters, the Revit scripts (sheet set, parameter check, tiled subdivisions,
 prototype copy), the lidar footprint kit, QA checklists and templates. Requires `project-core@^1`.
 
+## Unreleased
+
+- `sheet/fill_sheet.cs`: deletes only the notes it wrote (tagged `ec-fill` in Comments), so other `ec-` notes such as view titles survive a rerun; `args.firm` replaces the title block's static FIRM NAME (edit family + reload); `scale: "auto"` is the viewports' common scale or "AS NOTED".
+- `export/check_standard.py`: `:` in a sheet number or name is an error (Revit rejects it). MODEL-PLAN template notes it.
+- `kit/smoke_view.cs`: a drafting view with one detail line, for exercising sheet scripts without model content.
+- project-core skeleton `reference/standard.json`: example issuers (`county`, `housing-authority`, `local-news`).
+
 ## 1.0.0
 
 - First release. Rules E1-E10, the standard and layout schemas, `export/check_standard.py`, `firm.json`.
