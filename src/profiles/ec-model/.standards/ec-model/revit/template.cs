@@ -12,6 +12,8 @@
 // EC-Floor slab 4in types, EC-Door 3070 / EC-Window 4030 (from Door.rft / Window.rft), the EC-BuildingTag and EC Viewport Title
 // families (loaded from args.families), the 10 ECF-* filters with overrides in the EC-Site/EC-Confidence view templates,
 // object-style lineweights + EC-PropertyLine, and the seed schedules `EC Seed Schedule` + `EC Sheet List` (scripts duplicate them).
+// 1.1.3 adds: the EC-NoTitle viewport type (title and extension line off), the door/window subcategory line colours set to black,
+// and the EC_Permit* parameters (they ride in bindings.json). The reply gains viewport_types and subcat_colors.
 // Reply: {ok, bound, refused, key_params, view_templates, schedules, text_type, phases, legends, wall_types, roof_types,
 //   floor_types, families, filters, graphics, seed_schedules, blank_row, hand_steps, warnings}. hand_steps lists what the API
 //   cannot do: label families and "Blank row before data" off (revit/schedule_ui.py).
@@ -30,6 +32,7 @@ var viewTemplates = new List<string>(); var schedules = new List<string>(); var 
 var wallTypes = new List<string>(); var roofTypes = new List<string>(); var floorTypes = new List<string>(); var families = new List<string>();
 var filters = new List<string>(); var graphics = new List<string>(); var seedSchedules = new List<string>(); var handSteps = new List<string>();
 var blankRow = new Dictionary<string, string>();
+var viewportTypes = new List<string>(); var subcatColors = new Dictionary<string, string>();
 string textType = "", phases = "";
 Document t = null;
 string fatal = null;
@@ -330,6 +333,39 @@ try {
         } catch (Exception ex) { warnings.Add(fam + ": " + ex.GetType().Name + " " + ex.Message.Split('\n')[0]); }
     }
 
+    // ---- 5e2. EC-NoTitle viewport type (title off, no extension line) and black door/window subcategory colours (1.1.3) ----
+    // A view title is a TextNote written by the scripts, so the viewport itself must show no title (D31). The door and window
+    // families come from the stock Autodesk templates and keep green Glass/Frame/Opening/Sill-Head line colours; the family files
+    // stay as they are (RULES.md exception), the project subcategories are set to black here (F3).
+    try {
+        var vpTypes = new FilteredElementCollector(t).OfClass(typeof(ElementType)).Cast<ElementType>().Where(x => x.FamilyName == "Viewport").ToList();
+        var noTitle = vpTypes.FirstOrDefault(x => x.Name == "EC-NoTitle");
+        if (noTitle == null && vpTypes.Count > 0) {
+            using (var tx = new Transaction(t, "EC-NoTitle viewport type")) {
+                tx.Start();
+                noTitle = vpTypes[0].Duplicate("EC-NoTitle");
+                var pl = noTitle.get_Parameter(BuiltInParameter.VIEWPORT_ATTR_SHOW_LABEL); if (pl != null && !pl.IsReadOnly) pl.Set(0);
+                var pe = noTitle.get_Parameter(BuiltInParameter.VIEWPORT_ATTR_SHOW_EXTENSION_LINE); if (pe != null && !pe.IsReadOnly) pe.Set(0);
+                tx.Commit();
+            }
+        } else if (noTitle == null) warnings.Add("EC-NoTitle: no viewport type to duplicate");
+        foreach (var vx in new FilteredElementCollector(t).OfClass(typeof(ElementType)).Cast<ElementType>().Where(x => x.FamilyName == "Viewport")) viewportTypes.Add(vx.Name);
+        viewportTypes.Sort();
+    } catch (Exception ex) { warnings.Add("EC-NoTitle: " + ex.GetType().Name + " " + ex.Message.Split('\n')[0]); }
+    using (var tx = new Transaction(t, "Door/window subcategory colours")) {
+        tx.Start();
+        foreach (var bc in new[] { BuiltInCategory.OST_Doors, BuiltInCategory.OST_Windows }) {
+            try {
+                var parent = t.Settings.Categories.get_Item(bc);
+                foreach (Category sc in parent.SubCategories) {
+                    sc.LineColor = new Color(0, 0, 0);
+                    subcatColors[parent.Name + "/" + sc.Name] = sc.LineColor.Red + "," + sc.LineColor.Green + "," + sc.LineColor.Blue;
+                }
+            } catch (Exception ex) { warnings.Add("subcategory colours " + bc + ": " + ex.Message.Split('\n')[0]); }
+        }
+        tx.Commit();
+    }
+
     // ---- 5f. seed schedules: a regular schedule and a sheet list. Scripts DUPLICATE these (duplicates keep the appearance) ----
     // The "Blank row before data" appearance option has no API (every schedule created here has it ON). revit/schedule_ui.py
     // turns it off in the Schedule Properties dialog; blankRow reports what this run could verify.
@@ -385,8 +421,8 @@ try {
 }
 if (fatal != null) return new { ok = false, stage = "template", error = fatal, warnings };
 bool good = viewTemplates.Count == 12 && schedules.Count == 2 && bound.Count >= 26 && wallTypes.Count == 1 && roofTypes.Count == 2 && floorTypes.Count == 1
-    && filters.Count == 10 && seedSchedules.Count == 2;
-return new { ok = good, bound = bound.Count, refused, key_params = keyParams.Count, view_templates = viewTemplates, schedules, text_type = textType, phases, legends,
+    && filters.Count == 10 && seedSchedules.Count == 2 && viewportTypes.Contains("EC-NoTitle") && subcatColors.Count > 0 && subcatColors.Values.All(v => v == "0,0,0");
+return new { ok = good, viewport_types = viewportTypes, subcat_colors = subcatColors, bound = bound.Count, refused, key_params = keyParams.Count, view_templates = viewTemplates, schedules, text_type = textType, phases, legends,
     wall_types = wallTypes, roof_types = roofTypes, floor_types = floorTypes, families, filters, graphics, seed_schedules = seedSchedules, blank_row = blankRow, hand_steps = handSteps,
     warnings, sizeKB = new FileInfo(rte).Length / 1024 };
 class EcFamilyOpts : IFamilyLoadOptions {

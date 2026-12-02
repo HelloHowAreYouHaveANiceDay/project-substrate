@@ -4,6 +4,8 @@
 //   {"mode":"notes","sheet":"Z-999"}              -> {notes:{<type name>:n}, foreign:n}
 //   {"mode":"rooms"}                              -> {phases:{<phase name>:n}} for placed rooms (Area > 0)
 //   {"mode":"keys","schedule":"EC Conflicts"}     -> {rows:[[cell,...],...]} body text of a key schedule
+//   {"mode":"titletexts","family":"ec-Sheet-B"}   -> {texts:[...]} every text in the title block family (--no-transaction)
+//   {"mode":"openings","prefix":"OP:T1:"}         -> {items:[{c,fam,x,y}]} the doors and windows openings_from_module.cs placed
 if (doc == null) return new { ok = false, error = "no active document" };
 string A(string k) => args != null && args.ContainsKey(k) && args[k] != null ? args[k].ToString() : "";
 string mode = A("mode");
@@ -47,5 +49,23 @@ if (mode == "keys") {
         rows.Add(row);
     }
     return new { ok = true, rows };
+}
+if (mode == "openings") {   // {"prefix":"OP:T1:"} -> {items:[{c, fam, x, y}]} doors and windows whose Comments start with the prefix
+    var items = new List<object>();
+    foreach (var e in new FilteredElementCollector(doc).OfCategory(BuiltInCategory.OST_Doors).WhereElementIsNotElementType()
+        .Concat(new FilteredElementCollector(doc).OfCategory(BuiltInCategory.OST_Windows).WhereElementIsNotElementType())) {
+        var c = e.get_Parameter(BuiltInParameter.ALL_MODEL_INSTANCE_COMMENTS)?.AsString() ?? "";
+        if (!c.StartsWith(A("prefix"))) continue;
+        var p = (e.Location as LocationPoint).Point;
+        items.Add(new { c, fam = (e as FamilyInstance).Symbol.FamilyName, x = p.X, y = p.Y });
+    }
+    return new { ok = true, items };
+}
+if (mode == "titletexts") {   // run with --no-transaction: EditFamily needs no open transaction
+    var sym = new FilteredElementCollector(doc).OfCategory(BuiltInCategory.OST_TitleBlocks).WhereElementIsElementType().Cast<FamilySymbol>().FirstOrDefault(s => s.FamilyName == A("family"));
+    if (sym == null) return new { ok = false, error = "title block family not in the document: " + A("family") };
+    var fd = doc.EditFamily(sym.Family);
+    try { return new { ok = true, texts = new FilteredElementCollector(fd).OfClass(typeof(TextNote)).Cast<TextNote>().Select(n => n.Text.Trim()).ToList() }; }
+    finally { fd.Close(false); }
 }
 return new { ok = false, error = "unknown mode: " + mode };

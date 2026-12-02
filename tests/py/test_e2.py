@@ -67,3 +67,9 @@ def test_inventory_fixture_from_the_rebuilt_rte():
     assert {"EC_PermitNo", "EC_PermitRecord", "EC_PlanType", "EC_PermitConf", "EC_TypeConf"} <= set(inv["params_bound"])
     assert inv["static_text_drift"] == 0
     assert not inv["title_block_texts_with"], "the title block still carries a baked 'drawings' note"
+
+
+def test_openings_script_reads_nested_args_as_objects():
+    # live finding: exec hands nested args-json values over as objects, so args[k].ToString() is not JSON ("module is required")
+    s = read(EC, "kit", "openings_from_module.cs")
+    assert "JsonSerializer.Serialize(args[k])" in s

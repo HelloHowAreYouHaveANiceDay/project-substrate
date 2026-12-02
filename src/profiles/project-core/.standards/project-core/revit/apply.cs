@@ -183,6 +183,34 @@ List<Dictionary<string, object>> Gate(ViewSheet s, double[] tb) {
     }
     return hits;
 }
+// static-text-drift: the title block FAMILY holds static words (firm block, field labels, the note). They come from the layout
+// (rows.label/label2 + static[].text); a family built from an older layout keeps the old words and no frame check sees that.
+// EditFamily needs no open transaction, so this runs only under --no-transaction (check.cs); apply's transaction skips it.
+// The firm block text ("FIRM NAME" in the layout) is replaced per project by set_firm.cs, so one unmatched note is the firm.
+Dictionary<string, object> StaticTextDrift(Family f) {
+    if (doc.IsModifiable) return null;
+    var want = new List<string>();
+    if (lay.TryGetProperty("rows", out var rws) && rws.ValueKind == JsonValueKind.Array)
+        foreach (var r in rws.EnumerateArray()) foreach (var k in new[] { "label", "label2" })
+            if (r.TryGetProperty(k, out var lb) && lb.ValueKind == JsonValueKind.String) want.Add(lb.GetString().Trim());
+    var firmText = "";
+    if (lay.TryGetProperty("static", out var sts) && sts.ValueKind == JsonValueKind.Array)
+        foreach (var s in sts.EnumerateArray()) {
+            var tx = s.GetProperty("text").GetString().Trim();
+            if (s.GetProperty("row").GetString() == "brand" && tx == "FIRM NAME") firmText = tx; else want.Add(tx);
+        }
+    Document fd = null;
+    try {
+        fd = doc.EditFamily(f);
+        var have = new FilteredElementCollector(fd).OfClass(typeof(TextNote)).Cast<TextNote>().Select(n => n.Text.Trim()).ToList();
+        var extra = new List<string>(have); var missing = new List<string>();
+        foreach (var w in want) { if (!extra.Remove(w)) missing.Add(w); }
+        if (firmText != "" && extra.Count > 0) extra.RemoveAt(0);   // the firm name the project set (any text on the brand row)
+        if (extra.Count == 0 && missing.Count == 0) return null;
+        return new Dictionary<string, object> { ["item"] = "static-text-drift", ["expected"] = want, ["actual"] = have, ["extra"] = extra, ["missing"] = missing, ["fixable"] = false };
+    } catch (Exception) { return null; }
+    finally { if (fd != null) fd.Close(false); }
+}
 Dictionary<string, object> Check() {
     var drift = new List<Dictionary<string, object>>();
     var blocked = new List<Dictionary<string, object>>();
@@ -208,6 +236,7 @@ Dictionary<string, object> Check() {
             blocked.Add(new Dictionary<string, object> { ["item"] = "frame.family", ["reason"] = "frame-not-built", ["detail"] = "build the title block from the layout: " + rfa + " is missing" });
     }
     var all = scope.SelectMany(x => x.tbs).ToList();
+    if (sym != null) { var std = StaticTextDrift(sym.Family); if (std != null) drift.Add(std); }
     var notFrame = all.Where(t => t.Symbol.FamilyName != famName).ToList();
     var violations = new List<Dictionary<string, object>>();
     var badBox = new List<object>();
