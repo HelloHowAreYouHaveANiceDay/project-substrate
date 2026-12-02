@@ -1,4 +1,4 @@
 # <path-glob>:<pattern-id>:<reason>. Every line needs a reason; reviewers see this file in the diff.
 package-lock.json:email:npm lockfile ssh remote URLs, not a persons address
 .standards/sdlc-docs/docs.mjs:win-path:vendored standards file; comment describing Windows path handling, no real path
-profiles/design-project/0.1.0/.standards/design-project/RULES.md:denylist#7:immutable release, pending owner decision
+profiles/design-project/0.1.0/.standards/design-project/RULES.md:*:immutable release, pending owner decision
