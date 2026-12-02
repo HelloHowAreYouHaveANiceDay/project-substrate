@@ -1,0 +1,16 @@
+{
+  "name": "project-substrate",
+  "private": true,
+  "version": "0.0.0",
+  "description": "Agentic project substrate for bim-cli: a standards-format kit (project-core, ec-model, design-project).",
+  "license": "Apache-2.0",
+  "type": "module",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "test": "node --test \"tests/*.test.mjs\"",
+    "test:py": "uv run --no-project --with pytest --with pypdf --with pillow --with pymupdf pytest tests/py"
+  },
+  "devDependencies": {
+    "standards": "github:HelloHowAreYouHaveANiceDay/standards#c6b409f4cf15923bae7c7345feab1d08a6b1dc62"
+  }
+}

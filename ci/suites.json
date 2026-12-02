@@ -1,11 +1,13 @@
 {
   "schema": "ci-local/1",
   "os_required": "any",
-  "toolchain": { "node": "20" },
-  "setup": [],
+  "toolchain": { "node": "20", "uv": "0" },
+  "setup": ["npm ci"],
   "suites": [
     { "id": "standards", "run": ["node .standards/check.mjs"], "required": true, "os": "any", "timeout_min": 10 },
     { "id": "privacy", "run": ["node scripts/privacy.mjs"], "required": true, "os": "any", "timeout_min": 5 },
+    { "id": "node-tests", "run": ["npm test"], "required": true, "os": "any", "timeout_min": 20 },
+    { "id": "py-tests", "run": ["npm run test:py"], "required": true, "os": "any", "timeout_min": 20 },
     { "id": "secret-scan", "run": ["node ci/scripts/secret-scan.mjs"], "required": true, "os": "any", "timeout_min": 5 }
   ]
 }
