@@ -49,7 +49,7 @@ test('the overlay ships no stamp scripts and no host paths', () => {
   for (const f of files) assert.ok(!/[A-Za-z]:[\\/](Users|ProgramData)/.test(fs.readFileSync(f, 'utf8')), `host path in ${f}`);
 });
 
-test('a 1501-shaped standard (synthetic, names scrubbed) validates; stamp keys optional', () => {
+test('a design-project-shaped standard (synthetic, names scrubbed) validates; stamp keys optional', () => {
   const d = make();
   const std = {
     extends: '../../.standards/design-project/firm.json', profile: JSON.parse(fs.readFileSync(path.join(d, '.standards/design-project/check.json'), 'utf8')).version ? `design-project@${JSON.parse(fs.readFileSync(path.join(d, '.standards/design-project/check.json'), 'utf8')).version}` : '',

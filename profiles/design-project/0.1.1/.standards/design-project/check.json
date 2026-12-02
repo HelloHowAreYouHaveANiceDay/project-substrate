@@ -1,0 +1,21 @@
+{
+  "profile": "design-project",
+  "version": "0.1.1",
+  "requires": [
+    "project-core@^1"
+  ],
+  "commands": [
+    {
+      "id": "standard",
+      "tool": "standard",
+      "run": [
+        "uv",
+        "run",
+        "--no-project",
+        "python",
+        ".standards/design-project/export/check_design.py",
+        "model/standards/standard.json"
+      ]
+    }
+  ]
+}

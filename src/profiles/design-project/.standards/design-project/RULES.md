@@ -1,6 +1,6 @@
 # design-project rules
 
-A design-project is a 1501-style design or design-development Revit project: a drawn set issued on large sheets, with a project-owned title block and an optional stamp panel. It follows `project-core` (PC1-PC6) and adds D1-D7. `node .standards/check.mjs` enforces D1-D3 offline; the rest are reviewed with `qa/DESIGN.md` and the sheet checklist.
+A design-project is a single-building design or design-development (DD) Revit project: a drawn set issued on large sheets, with a project-owned title block and an optional stamp panel. It follows `project-core` (PC1-PC6) and adds D1-D7. `node .standards/check.mjs` enforces D1-D3 offline; the rest are reviewed with `qa/DESIGN.md` and the sheet checklist.
 
 - **D1 profile pin.** `model/standards/standard.json` carries `"profile": "design-project@<x.y.z>"` and the vendored lock says the same version. Upgrade with `sync.mjs bump design-project`, never by editing the pin.
 - **D2 standard chain.** `standard.json` extends `.standards/design-project/firm.json` (and a client file, if any). Precedence is firm < client < project; a project file holds overrides only. Objects merge key by key, scalars and lists replace, a key ending `+` appends.

@@ -1,8 +1,13 @@
 # design-project
 
-The 1501-style overlay for design and design-development projects: a standard schema (stamp optional), firm defaults,
+The overlay for single-building design and design-development (DD) projects: a standard schema (stamp optional), firm defaults,
 rules D1-D7, skeleton and NEXT.md, templates (STANDARDS-PLAN, DESIGN-OPTION, MARKUP-ROUND), the design QA checklist and
 agent rules. It reuses the `project-core` Revit scripts and ships no stamp scripts.
+
+## 0.1.1
+
+- Privacy scrub: a private project id is removed from `RULES.md` (reworded to a generic phrase). No behaviour change.
+  Released 0.1.0 is immutable and still carries the old wording.
 
 ## 0.1.0
 
