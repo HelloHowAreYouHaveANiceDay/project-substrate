@@ -29,6 +29,22 @@ Lidar and footprints, then reference intake, then `new_project.cs` from the temp
 - **Duplicate marks:** keep the schedule mark as the Type Mark and give instances unique marks.
 - **Blank-parameter walls coinciding with keyed walls** are usually window infill nested in a hosted window. Revit will not delete them; copy the parameters from the parent instead of deleting. Delete only true duplicates.
 
+## Scripting traps
+- **Browsing:** use a per-run bro session name, never a shared one: it still holds the previous run's page.
+- **`TextNote.Text` carries a trailing `\r`:** `.Trim()` it before comparing or writing back.
+- **`ModelCurveArray`:** initialise `new ModelCurveArray()` before `NewFootPrintRoof`; a null array throws at commit.
+- **Exec skips its auto-transaction** for a script that writes `new Transaction`; open an outer Transaction before any SubTransaction.
+- **Rooms and phase:** `NewRoom(level, uv)` creates rooms in the last phase and ROOM_PHASE is read-only afterwards. Create the room unplaced in the wanted phase first (`NewRoom(phase)`), then place it with `NewRoom(room, level, uv)`; otherwise report a conflict.
+- **Rotated plans:** no API rotates a plan crop, and a looking-down section's Z basis flips unpredictably. Use `kit/plan_section.cs` (args `bid`, `azimuth`, `cut`, `depth`, `margin`): it verifies orientation (`right_u` and `up_w` above 0.9), hides other buildings by EC_BuildingId and writes room labels as TextNotes. Record "rotated plan sections instead of plan views" as a conflict.
+- **Schedules:** key-schedule bodies come only from key elements; "blank row before data" has no API, so duplicate the template's seed schedules. Schedule text size cannot be set from the API. Round areas to whole sf.
+- **Names:** sheet and view names cannot contain `:`.
+
+## Plan craft
+- Plan the scale table against 11x17 in the model plan: two building plans may not fit at 3/16 in. Log the choice as a conflict and keep general-notes text in step.
+- Give key plans an outline weight, keep the property line out of the viewport, and keep view titles off the frame edge.
+- Contour labels can collide with finished-floor spot labels, and paving masking can leave round white gaps: check full-size renders before export.
+- Footprint-dataset outlines can differ from the lidar mask by several feet: use outlines for plan size, lidar for position and height, and say so in the notes.
+
 ## Families vs proxies
 When real families replace DirectShape proxies, swap in place: same transform, parameters copied, proxy deleted. Tell the slice it is a swap, not invented geometry. Evidence for what is installed, strongest first: closeout package, post-bid board items, contractor photos, energy-compliance installation certificates, news and county photos, a site visit. Performance specs with "or equal" name no brand.
 
