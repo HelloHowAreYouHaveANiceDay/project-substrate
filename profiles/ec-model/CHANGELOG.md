@@ -4,6 +4,10 @@ The existing-conditions overlay: sheet layouts (ANSI B 11x17, Arch D), the title
 `EC-Template-2026.rte`, `EC_*` shared parameters, the Revit scripts (sheet set, parameter check, tiled subdivisions,
 prototype copy), the lidar footprint kit, QA checklists and templates. Requires `project-core@^1`.
 
+## 1.1.1
+
+- `kit/shell_from_footprint.cs`: a polygon footprint with no long edge now slopes every edge, and a flat roof stays at the eave instead of floating as a slab (#17).
+
 ## 1.1.0
 
 - `.rte` 1.1.0, rebuilt by `revit/template.cs`: `EC_Zone` and `EC_Address` bindings; the types `EC-Ext 6in generic`, `EC-Roof gable`, `EC-Roof hip`, `EC-Floor slab 4in`; the families `EC-Door 3070` and `EC-Window 4030` (from the stock Door/Window family templates); `EC-BuildingTag` (multi-category tag, label `EC_BuildingId` + `EC_UnitCount`) and `EC Viewport Title` (label `View Name` + `View Scale`), both authored once through the Revit UI by pywinauto and committed under `revit/families/`; the ten `ECF-*` filters (building type A-D, support/context, confidence) with overrides in the `EC-Site 200`, `EC-Site Enlarged` and `EC-Confidence` view templates; object-style lineweights and the dash-dot `EC-PropertyLine`; seed schedules `EC Seed Schedule` and `EC Sheet List` with "Blank row before data" off (as are the two key schedules). `template.cs` reports an inventory (`wall_types`, `families`, `filters`, `seed_schedules`, `hand_steps`, ...) and loads the `EC-BuildingTag` / `EC Viewport Title` families from `args.families` when present.
