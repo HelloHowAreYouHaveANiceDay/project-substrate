@@ -1,0 +1,16 @@
+# Revit backups and journals
+model/backups/
+*.rvt.bak
+*.000?.rvt
+model/out/
+journal.*.txt
+# derived and rebuildable
+work/scripts/.venv/
+work/**/*.laz
+work/**/*.las
+work/**/*.tif
+__pycache__/
+*.pyc
+# The current model .rvt is the owner's call per project. Ignored by default, with its sha256
+# in model/MODEL.sha256 and a backup pointer in the private README. Remove this line to track it.
+model/rvt/*.rvt

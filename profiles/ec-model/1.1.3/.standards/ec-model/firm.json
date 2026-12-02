@@ -1,0 +1,87 @@
+{
+  "doc": "Firm defaults for ec-model projects. Placeholders only: the public default carries no firm name or logo. A project (or a private overlay) sets firm.* in its own standard.json. Precedence: firm < client < project; objects merge key by key, scalars and lists replace, a key ending '+' appends to a list.",
+  "firm": {
+    "name": "FIRM NAME",
+    "short": "FIRM",
+    "logo": null,
+    "web": "firm.example.org"
+  },
+  "layout": "ansi-b",
+  "sheet": {
+    "sizes": {
+      "ansi-b": {
+        "size_in": [
+          17,
+          11
+        ],
+        "media_box_pt": [
+          1224,
+          792
+        ]
+      },
+      "arch-d": {
+        "size_in": [
+          36,
+          24
+        ],
+        "media_box_pt": [
+          2592,
+          1728
+        ]
+      }
+    },
+    "set_order": [
+      "cover",
+      "G",
+      "C",
+      "A"
+    ],
+    "set": [],
+    "set_planned": []
+  },
+  "export": {
+    "media_box_tol_pt": 0.5,
+    "raster_images_per_page": 0,
+    "raster_waivers": [],
+    "conformance": "drawing"
+  },
+  "crs": {
+    "epsg": null,
+    "vertical_datum": null,
+    "rule": "Record the horizontal EPSG code and the vertical datum in the BRIEF and here before modeling. One CRS per project; never mix feet and meters."
+  },
+  "origin_offsets_ft": {
+    "ansi-b": [
+      0.0010416667,
+      0.0010416667
+    ],
+    "arch-d": [
+      0,
+      0
+    ]
+  },
+  "gate": {
+    "waivers": []
+  },
+  "preflight": {
+    "min_versions": {
+      "bim": "0.40.4"
+    },
+    "verb_args": [
+      { "verb": "revit export", "arg": "order" },
+      { "verb": "revit exec", "arg": "timeout" },
+      { "verb": "revit exec", "arg": "no-transaction" },
+      { "verb": "revit exec", "arg": "allow-no-doc" },
+      { "verb": "revit exec", "arg": "args-json" },
+      { "verb": "revit exec", "arg": "dismiss-stale-dialogs" }
+    ],
+    "kit_files": [
+      "kit/preflight.py",
+      "kit/shell_from_footprint.cs",
+      "kit/openings_from_module.cs",
+      "kit/qa_counts.cs",
+      "kit/prep_buildings.py"
+    ],
+    "forbidden": []
+  }
+}

@@ -23,7 +23,10 @@ using System.Text.Json;
 if (doc == null) return new { ok = false, error = "no active document" };
 string A(string k) => args != null && args.ContainsKey(k) && args[k] != null ? args[k].ToString() : "";
 string D(string k, string d) => A(k) == "" ? d : A(k);
-JsonElement J(string k) { var s = A(k); if (s == "") return default(JsonElement); try { return JsonDocument.Parse(s).RootElement.Clone(); } catch { return default(JsonElement); } }
+JsonElement J(string k) {   // nested args arrive as objects (not strings): serialize them back; a JSON string is parsed as is
+    if (args == null || !args.ContainsKey(k) || args[k] == null) return default(JsonElement);
+    try { return JsonDocument.Parse(args[k] is string js ? js : JsonSerializer.Serialize(args[k])).RootElement.Clone(); } catch { return default(JsonElement); }
+}
 string bid = A("bid");
 if (bid == "") return new { ok = false, error = "args.bid is required" };
 var fparts = A("front").Trim('[', ']', ' ').Split(',', StringSplitOptions.RemoveEmptyEntries);

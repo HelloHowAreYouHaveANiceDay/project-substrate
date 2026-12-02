@@ -1,0 +1,250 @@
+{
+  "name": "ec-sheet-arch-d",
+  "rev": 3,
+  "note": "Single source of truth for the Arch D (24x36) sheet. Inches, origin at the sheet's bottom-left. titleblock.cs draws the frame + static words from this file; fill_sheet.cs writes the per-sheet values into the same boxes. Copy this file into the project, edit the static words, then rebuild titleblock -> template. border_in is a number or [left, top, right, bottom].",
+  "sheet": {
+    "size_in": [
+      36,
+      24
+    ],
+    "family_template": "D - 36 x 24.rft",
+    "media_box_pt": [
+      2592,
+      1728
+    ]
+  },
+  "family": "ec-Sheet-ArchD",
+  "text_prefix": "ec-",
+  "border_in": 0.5,
+  "strip": {
+    "x0": 30.0,
+    "x1": 35.5,
+    "pad": 0.25
+  },
+  "rows": [
+    {
+      "id": "brand",
+      "y0": 20.5,
+      "y1": 23.5
+    },
+    {
+      "id": "project",
+      "y0": 18.75,
+      "y1": 20.5,
+      "label": "PROJECT"
+    },
+    {
+      "id": "site",
+      "y0": 16.75,
+      "y1": 18.75,
+      "label": "SITE"
+    },
+    {
+      "id": "data",
+      "y0": 7.25,
+      "y1": 16.75,
+      "label": "SITE + ZONING DATA"
+    },
+    {
+      "id": "meta",
+      "y0": 5.75,
+      "y1": 7.25,
+      "split": 32.75,
+      "label": "DATE",
+      "label2": "SCALE"
+    },
+    {
+      "id": "note",
+      "y0": 4.25,
+      "y1": 5.75
+    },
+    {
+      "id": "sheet",
+      "y0": 0.5,
+      "y1": 4.25,
+      "label": "SHEET"
+    }
+  ],
+  "styles": {
+    "label": {
+      "font": "Arial",
+      "pt": 8,
+      "bold": false,
+      "cap": 0.716,
+      "rgb": [
+        110,
+        110,
+        110
+      ]
+    },
+    "brand": {
+      "font": "Georgia",
+      "pt": 56,
+      "bold": true,
+      "cap": 0.692,
+      "rgb": [
+        17,
+        17,
+        17
+      ]
+    },
+    "url": {
+      "font": "Consolas",
+      "pt": 15,
+      "bold": false,
+      "cap": 0.64,
+      "rgb": [
+        17,
+        17,
+        17
+      ]
+    },
+    "small": {
+      "font": "Arial",
+      "pt": 10,
+      "bold": false,
+      "cap": 0.716,
+      "rgb": [
+        80,
+        80,
+        80
+      ]
+    },
+    "note": {
+      "font": "Arial",
+      "pt": 9,
+      "bold": true,
+      "cap": 0.716,
+      "rgb": [
+        17,
+        17,
+        17
+      ]
+    },
+    "value": {
+      "font": "Georgia",
+      "pt": 20,
+      "bold": false,
+      "cap": 0.692,
+      "rgb": [
+        17,
+        17,
+        17
+      ]
+    },
+    "value2": {
+      "font": "Georgia",
+      "pt": 14,
+      "bold": false,
+      "cap": 0.692,
+      "rgb": [
+        17,
+        17,
+        17
+      ]
+    },
+    "mono": {
+      "font": "Consolas",
+      "pt": 15,
+      "bold": false,
+      "cap": 0.64,
+      "rgb": [
+        17,
+        17,
+        17
+      ]
+    },
+    "number": {
+      "font": "Arial",
+      "pt": 66,
+      "bold": true,
+      "cap": 0.716,
+      "rgb": [
+        17,
+        17,
+        17
+      ]
+    },
+    "fig": {
+      "font": "Consolas",
+      "pt": 16,
+      "bold": false,
+      "cap": 0.64,
+      "rgb": [
+        17,
+        17,
+        17
+      ]
+    }
+  },
+  "static": [
+    {
+      "row": "brand",
+      "style": "brand",
+      "dy": 0.3,
+      "text": "FIRM NAME"
+    },
+    {
+      "row": "brand",
+      "style": "url",
+      "dy": 1.45,
+      "text": "firm.example.org"
+    },
+    {
+      "row": "brand",
+      "style": "small",
+      "dy": 2.0,
+      "text": "Existing conditions model. Every value on this sheet comes from the run that made it."
+    },
+    {
+      "row": "note",
+      "style": "note",
+      "dy": 0.25,
+      "text": "EXISTING CONDITIONS MODEL. NOT A SURVEY."
+    }
+  ],
+  "fields": {
+    "disclaimer": {
+      "row": "note",
+      "style": "note",
+      "dy": 0.35
+    },
+    "project": {
+      "row": "project",
+      "style": "value",
+      "dy": 0.45
+    },
+    "site": {
+      "row": "site",
+      "style": "value2",
+      "dy": 0.45
+    },
+    "data": {
+      "row": "data",
+      "style": "mono",
+      "dy": 0.45
+    },
+    "date": {
+      "row": "meta",
+      "style": "fig",
+      "dy": 0.45,
+      "col": 0
+    },
+    "scale": {
+      "row": "meta",
+      "style": "fig",
+      "dy": 0.45,
+      "col": 1
+    },
+    "name": {
+      "row": "sheet",
+      "style": "value2",
+      "dy": 0.45
+    },
+    "number": {
+      "row": "sheet",
+      "style": "number",
+      "dy": 1.55
+    }
+  }
+}

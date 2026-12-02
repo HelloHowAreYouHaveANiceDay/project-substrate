@@ -28,5 +28,25 @@ elif sys.argv[1] == "assert-reply":
     bad = res.get("ok") is not True or (sys.argv[3] == "noop" and res.get("changed") != [])
     print(("FAIL " if bad else "ok ") + json.dumps({k: res.get(k) for k in ("ok", "changed", "refused", "drift", "blocked")})[:600])
     sys.exit(1 if bad else 0)
+elif sys.argv[1] == "inventory-diff":
+    # inventory-diff <inventory last.json> <title-texts last.json> <check last.json> <fixture> [--write]
+    # The fixture is the inventory of a fresh project from the rebuilt .rte plus the static-text results. Without --write the
+    # run is diffed against it (exit 1 on a difference); --write rewrites it (after a deliberate .rte rebuild).
+    load = lambda p: json.load(open(p, encoding="utf-8"))["result"]
+    inv, tt, ck = load(sys.argv[2]), load(sys.argv[3]), load(sys.argv[4])
+    inv = {k: v for k, v in inv.items() if k not in ("counts", "levels", "phases")}
+    inv["static_text_drift"] = len([d for d in ck.get("drift", []) if d.get("item") == "static-text-drift"])
+    inv["title_block_texts_with"] = [t for t in tt["texts"] if "drawings" in t.lower() or "lidar" in t.lower()]
+    fixture = sys.argv[5]
+    if "--write" in sys.argv[6:]:
+        open(fixture, "w", newline="\n").write(json.dumps(inv, indent=1, sort_keys=True) + "\n")
+        print("inventory-diff: fixture written", fixture)
+    else:
+        want = json.load(open(fixture, encoding="utf-8"))
+        bad = {k: {"fixture": want.get(k), "run": inv.get(k)} for k in sorted(set(want) | set(inv)) if want.get(k) != inv.get(k)}
+        print("check: inventory matches the fixture ->", not bad)
+        if bad:
+            print(json.dumps(bad, indent=1)[:3000])
+            sys.exit(1)
 else:
-    sys.exit("usage: smoke_helper.py set-standard <standard.json> | sheets <layout.json> | assert-reply <file> <ok|noop>")
+    sys.exit("usage: smoke_helper.py set-standard <standard.json> | sheets <layout.json> | assert-reply <file> <ok|noop> | inventory-diff ...")

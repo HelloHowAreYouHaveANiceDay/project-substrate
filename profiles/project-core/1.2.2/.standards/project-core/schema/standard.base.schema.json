@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "project-substrate/project-core/schema/standard.base.schema.json",
+  "title": "standard.json (base)",
+  "description": "The generic part of a project's Revit standard. Overlay profiles (ec-model, design-project) extend this with their own sheet, export and frame sections. A standard is data: the add-in and the checks read it, nothing is hardcoded.",
+  "type": "object",
+  "required": ["profile"],
+  "properties": {
+    "profile": { "type": "string", "pattern": "^[a-z0-9-]+@\\d+\\.\\d+\\.\\d+$", "description": "The overlay release the standard was written for. Checks refuse a mismatch with the lock." },
+    "project": { "type": "string" },
+    "sheet": {
+      "type": "object",
+      "properties": {
+        "size_in": { "type": "array", "items": { "type": "number" }, "minItems": 2, "maxItems": 2 },
+        "set": { "type": "array", "items": { "type": ["string", "object"] }, "description": "Sheet numbers (or {number,name}) in issue order." },
+        "set_planned": { "type": "array", "items": { "type": ["string", "object"] }, "description": "Planned set; sheets that do not exist yet." }
+      }
+    },
+    "export": {
+      "type": "object",
+      "properties": {
+        "media_box_pt": { "type": "array", "items": { "type": "number" }, "minItems": 2, "maxItems": 2 },
+        "media_box_tol_pt": { "type": "number" },
+        "raster_images_per_page": { "type": "integer", "minimum": 0 },
+        "raster_waivers": { "type": "array", "items": { "type": "string" } },
+        "page_labels": { "type": "array", "items": { "type": "string" }, "description": "Expected page label per page, in order. Empty or absent: not checked." }
+      }
+    }
+  }
+}

@@ -86,7 +86,15 @@ try {
         if (unused == null || unused.Count == 0) break;
         using (var tx = new Transaction(t, "Purge unused " + pass)) {
             tx.Start();
-            foreach (var id in unused) { try { if (t.GetElement(id) != null) { t.Delete(id); purged++; } } catch { } }
+            foreach (var id in unused) {
+                try {
+                    var ue = t.GetElement(id);
+                    if (ue == null) continue;
+                    // the viewport types (Section 1 ...) are unused until a sheet exists, but template.cs derives EC-NoTitle from one
+                    if (ue is ElementType uet && uet.FamilyName == "Viewport") continue;
+                    t.Delete(id); purged++;
+                } catch { }
+            }
             tx.Commit();
         }
     }

@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "project-substrate/project-core/schema/project.schema.json",
+  "title": "project.json",
+  "description": "The seam between a project directory and bim-cli's project driver. The driver reads name and model and keeps every other key.",
+  "type": "object",
+  "required": ["name"],
+  "properties": {
+    "name": { "type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$" },
+    "model": { "type": "string", "minLength": 1, "description": "Relative to the project dir, forward slashes, no '..'. Never an absolute host path." },
+    "standard": { "type": "string", "minLength": 1, "description": "Relative path to the project's standard.json (overlay profiles)." },
+    "substrate": {
+      "type": "object",
+      "required": ["profiles"],
+      "properties": {
+        "profiles": { "type": "array", "items": { "type": "string", "pattern": "^[a-z0-9-]+@\\d+\\.\\d+\\.\\d+$" } }
+      }
+    }
+  }
+}

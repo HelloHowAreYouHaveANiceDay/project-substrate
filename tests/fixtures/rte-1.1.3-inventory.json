@@ -1,0 +1,116 @@
+{
+ "families": [
+  "EC Viewport Title",
+  "EC-BuildingTag",
+  "EC-Door 3070",
+  "ec-Sheet-B",
+  "EC-Window 4030"
+ ],
+ "filters": [
+  "ECF-Conf-assumed",
+  "ECF-Conf-drawn",
+  "ECF-Conf-inferred",
+  "ECF-Conf-measured",
+  "ECF-Context",
+  "ECF-Support",
+  "ECF-Type-A",
+  "ECF-Type-B",
+  "ECF-Type-C",
+  "ECF-Type-D"
+ ],
+ "floor_types": [
+  "EC-Floor slab 4in"
+ ],
+ "ok": true,
+ "params_bound": [
+  "EC_Address",
+  "EC_APN",
+  "EC_BuildingId",
+  "EC_BuildingType",
+  "EC_Confidence",
+  "EC_ConflictIds",
+  "EC_ConstructionYear",
+  "EC_Context",
+  "EC_GroundElev_ft",
+  "EC_InParcel",
+  "EC_IssueStatus",
+  "EC_LidarEave_ft",
+  "EC_LidarRidge_ft",
+  "EC_LOD",
+  "EC_Manufacturer",
+  "EC_Model",
+  "EC_ModelVersion",
+  "EC_Notes",
+  "EC_PermitConf",
+  "EC_PermitNo",
+  "EC_PermitRecord",
+  "EC_PlanType",
+  "EC_PositionTol_ft",
+  "EC_ProductStatus",
+  "EC_ProjectPhase",
+  "EC_RemodelPhase",
+  "EC_SheetConflicts",
+  "EC_Source",
+  "EC_SpecSection",
+  "EC_TypeConf",
+  "EC_UnitCount",
+  "EC_UnitNumber",
+  "EC_UnitType",
+  "EC_Zone",
+  "ECK_Choice",
+  "ECK_Document",
+  "ECK_Note",
+  "ECK_Page",
+  "ECK_Status",
+  "ECK_Topic"
+ ],
+ "roof_types": [
+  "EC-Roof gable",
+  "EC-Roof hip"
+ ],
+ "schedules": [
+  "EC Conflicts",
+  "EC Seed Schedule",
+  "EC Sheet List",
+  "EC Sources"
+ ],
+ "static_text_drift": 0,
+ "subcat_colors": {
+  "Doors/<Hidden Lines>": "0,0,0",
+  "Doors/Elevation Swing": "0,0,0",
+  "Doors/Frame/Mullion": "0,0,0",
+  "Doors/Glass": "0,0,0",
+  "Doors/Opening": "0,0,0",
+  "Doors/Panel": "0,0,0",
+  "Doors/Plan Swing": "0,0,0",
+  "Windows/<Hidden Lines>": "0,0,0",
+  "Windows/Elevation Swing": "0,0,0",
+  "Windows/Frame/Mullion": "0,0,0",
+  "Windows/Glass": "0,0,0",
+  "Windows/Opening": "0,0,0",
+  "Windows/Plan Swing": "0,0,0",
+  "Windows/Sill/Head": "0,0,0"
+ },
+ "title_block_texts_with": [],
+ "view_templates": [
+  "EC-Axon",
+  "EC-Confidence",
+  "EC-Elevation",
+  "EC-Perspective",
+  "EC-Phase",
+  "EC-Plan 1/4",
+  "EC-RCP",
+  "EC-Roof",
+  "EC-Section",
+  "EC-Site 200",
+  "EC-Site Enlarged",
+  "EC-Topo"
+ ],
+ "viewport_types": [
+  "EC-NoTitle",
+  "Section 1"
+ ],
+ "wall_types": [
+  "EC-Ext 6in generic"
+ ]
+}
