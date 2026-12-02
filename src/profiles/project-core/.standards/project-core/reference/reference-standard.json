@@ -64,6 +64,7 @@
     "permit": "permit, permit index or inspection record",
     "pna": "physical needs or condition assessment",
     "ceqa": "CEQA/NEPA filing",
+    "plan": "adopted or draft plan: general plan, housing element, specific plan",
     "report": "other report or presentation",
     "lidar": "lidar point cloud tile",
     "dem": "elevation raster",
