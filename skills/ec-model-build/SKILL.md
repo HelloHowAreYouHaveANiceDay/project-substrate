@@ -49,3 +49,16 @@ When real families replace DirectShape proxies, swap in place: same transform, p
 
 ## Review renders
 Hide topography and planting in per-building review plans. Shaded 3D shows subdivisions fighting the toposolid; that is display only, so judge geometry from the hidden-line twin.
+
+## Lessons from a second site (generic)
+- **Reference check:** run the vendored `.standards/project-core/reference/check_reference.py` inside the project, not a template copy elsewhere; template copies can lag the standard's allowed root files.
+- **Project setup:** `node substrate.mjs new <dir> --type ec-model --name <N>`; both `<dir>` and `--name` are required.
+- **Long fetches:** lidar and imagery fetches can exceed the dispatcher's default 300 s driver deadline. Set `BIM_DRIVER_TIMEOUT_SECS=3600` in the run environment until the dispatcher raises it for those calls.
+- **Non-rectangular buildings are common** (a fifth or more of a typical stock). A rectangle over-covers them by tens of percent. Plan each Z-shaped or irregular building up front: shape, unit count, party wall at the reflex pair (or an area-bisecting cut across the long axis), one room point per side, gable per wing for Z, flat roof at the eave for irregular outlines.
+- **Never delete SketchPlanes in bulk.** Toposolid sketch planes belong to the toposolid; deleting them deletes the host and its subdivisions. Count toposolids, subdivisions, rooms, roofs and sheets before and after any cleanup; any drop is a stop.
+- **API behaviour (Revit 2026):** a TextNote has no Comments parameter, so mark owned notes by a dedicated text type. `EditFamily` and `LoadFamily` need no open transaction, so run them with `--no-transaction` and keep `ViewSheet.Create` in a normal exec. In a dry run read every value before `RollBack()`, and roll back in the catch only when the sub-transaction status is Started. `ROOM_PHASE` is read-only: place rooms from `get_PlanTopology(level, phase)` circuits, or keep a plan view in the target phase active, and verify the phase after the build.
+- **Key schedules:** an in-place update can leave rows blank when the schedule already has rows. Insert the needed rows, rename every key element to a temporary name, then assign CSV row i to element i in collector order.
+- **`paramcheck` `by_category`** counts only blank elements, so a clean model returns `{}`; that is a pass.
+- **Export:** `bim revit export --out <absolute path>` (not `--output`), with `--sheets` and `--order` for sheets outside a set. A 3D `export-image` at 2000 px takes about 180 s; pass `--timeout`.
+- **Sheet text:** the disclaimer must not claim drawings when the reference holds none. Label the first issue export "ISSUE 1", not DRAFT.
+- **Sheet craft:** a legend lists only what its view shows, view titles stay short enough not to wrap, and crops keep a margin so site edges are not cut.
