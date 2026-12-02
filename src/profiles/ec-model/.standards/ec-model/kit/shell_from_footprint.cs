@@ -88,6 +88,16 @@ foreach (var b in rows.EnumerateArray()) {
             var rp = Pts(b.GetProperty("roof"), ff);
             bool rect = w.Count == 4 && rp.Count == 4;
             var rt = kind == "hip" ? HipType() : rtGable;
+            // which roof edges define slope (same order as the footprint curves). A polygon whose edges are all shorter than
+            // long_edge slopes every edge; a building that still has no sloped edge is a flat roof at the eave (never lifted)
+            var slopeEdge = new bool[rp.Count];
+            for (int i = 0; i < rp.Count; i++) {
+                double el = Len(rp[i], rp[(i + 1) % rp.Count]);
+                slopeEdge[i] = kind == "flat" ? false : kind == "hip" ? (rect || el >= longEdge) : (rect ? (i == 1 || i == 3) : el >= longEdge);
+            }
+            if (!rect && kind != "flat" && !slopeEdge.Contains(true)) { for (int i = 0; i < slopeEdge.Length; i++) slopeEdge[i] = true; local.Add(id + ": no roof edge >= " + longEdge + " ft: every edge slopes"); }
+            bool anySlope = slopeEdge.Contains(true) && slope > 0;
+            if (!anySlope) kind = "flat";
             double thick = 0.5; var cs = rt.GetCompoundStructure(); if (cs != null) thick = cs.GetWidth();
             double topAbs = kind == "flat" ? g + eave - thick - 0.02 : g + eave + slope * inset - thick - 0.02;   // roof underside at the wall line
             double topH = topAbs - ff;
@@ -118,7 +128,7 @@ foreach (var b in rows.EnumerateArray()) {
             for (int i = 0; i < mca.Size; i++) {
                 var mc = mca.get_Item(i);
                 var cv = (Line)mc.GeometryCurve;
-                bool slopes = kind == "flat" ? false : kind == "hip" ? (rect || cv.Length >= longEdge) : (rect ? (i == 1 || i == 3) : cv.Length >= longEdge);
+                bool slopes = i < slopeEdge.Length && slopeEdge[i];
                 roof.set_DefinesSlope(mc, slopes); if (slopes) roof.set_SlopeAngle(mc, slope);
             }
             if (kind == "hip" && !rect) local.Add(id + ": hip roof on a " + rp.Count + "-vertex outline uses long mode (edges >= " + longEdge + " ft slope); inspect the roof");

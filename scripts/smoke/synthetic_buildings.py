@@ -1,4 +1,4 @@
-"""Synthetic buildings for the kit smoke: two rectangles, one rotated 45 degrees. No project data.
+"""Synthetic buildings for the kit smoke: two rectangles (one rotated 45 degrees) and an L-shaped polygon. No project data.
   python synthetic_buildings.py <out.json>"""
 import json
 import math
@@ -12,11 +12,16 @@ def rect(cx, cy, length, width, deg):
             for s, t in ((length / 2, -width / 2), (length / 2, width / 2), (-length / 2, width / 2), (-length / 2, -width / 2))]
 
 
+# L shape, 6 vertices, every edge under 45 ft: the case that used to float a flat roof at ridge height (polygon path)
+L_SHAPE = [[600, 600], [640, 600], [640, 616], [616, 616], [616, 640], [600, 640]]
+
 rows = [
     {"id": "T1", "outline": rect(500, 800, 52, 26, 45), "ground": 100.0, "eave": 9.0, "ridge": 16.5, "roof": "gable", "units": 2,
      "props": {"EC_BuildingId": "T1", "EC_BuildingType": "A", "EC_Confidence": "measured"}},
     {"id": "T2", "outline": rect(700, 900, 40, 30, 0), "ground": 101.0, "eave": 8.0, "ridge": 14.0, "roof": "hip", "units": 1,
      "props": {"EC_BuildingId": "T2", "EC_BuildingType": "B", "EC_Confidence": "drawn"}},
+ {"id": "T3", "outline": L_SHAPE, "ground": 100.0, "eave": 9.0, "ridge": 15.0, "roof": "gable", "units": 1, "shape": "polygon",
+     "props": {"EC_BuildingId": "T3", "EC_BuildingType": "C", "EC_Confidence": "measured"}},
 ]
 json.dump(rows, open(sys.argv[1], "w"), indent=1)
 print("wrote", sys.argv[1], len(rows))
