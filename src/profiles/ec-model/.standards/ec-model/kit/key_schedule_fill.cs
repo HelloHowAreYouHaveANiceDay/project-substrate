@@ -9,8 +9,9 @@
 //       first) | dry (true = roll back, report only)
 // CSV: comma separated, "..." quoting with "" for a quote, UTF-8, one record per line. Without a header the columns map to the
 //       schedule's fields in order.
-// Rerun-safe: a row whose key name already exists is updated in place; rows are only added, never deleted (extra key elements
-//       are listed under surplus). One transaction; a failure rolls everything back. To get a schedule whose "blank row before
+// Rerun-safe: a row whose key name already exists is updated in place; other rows take the next unused key element (positional
+//       method: new rows are inserted, unmatched elements renamed ~tmp<i>, then CSV row i gets element i in collector order);
+//       rows are only added, never deleted (extra key elements keep their name and are listed under surplus). One transaction; a failure rolls everything back. To get a schedule whose "blank row before
 //       data" is off, duplicate a seed schedule and fill the duplicate.
 using System.IO;
 
@@ -49,16 +50,23 @@ using (var t = new Transaction(doc, "key_schedule_fill " + A("schedule"))) {
         string KeyName(Element e) { var p = e.get_Parameter(BuiltInParameter.REF_TABLE_ELEM_NAME); return p == null ? "" : (p.AsString() ?? ""); }
         var existing = new FilteredElementCollector(doc, sch.Id).ToList();
         var byKey = new Dictionary<string, Element>(); foreach (var e in existing) byKey[KeyName(e)] = e;
-        int fresh = data.Count(r => r.Count > 0 && !byKey.ContainsKey(r[0]));
-        for (int i = 0; i < fresh; i++) body.InsertRow(1);
-        // new key elements come back with an empty or default name: hand those out to the new rows
-        var pool = new FilteredElementCollector(doc, sch.Id).ToList().Where(e => !byKey.ContainsValue(e)).ToList();
+        // Positional method: rows whose key already names an element update in place. For the rest, insert as many rows as are
+        // missing, rename EVERY unmatched element to ~tmp<i> (new rows come back with default names such as "15" that can collide
+        // with a CSV key), then hand CSV row i the i-th unmatched element in collector order. Unmatched leftovers get their old name back.
+        var matched = new HashSet<ElementId>(data.Where(r => r.Count > 0 && r[0] != "" && byKey.ContainsKey(r[0])).Select(r => byKey[r[0]].Id));
+        int spare = existing.Count(e => !matched.Contains(e.Id));
+        int fresh = data.Count(r => r.Count > 0 && r[0] != "" && !byKey.ContainsKey(r[0]));
+        for (int i = 0; i < Math.Max(0, fresh - spare); i++) body.InsertRow(1);
+        var unmatched = new FilteredElementCollector(doc, sch.Id).ToList().Where(e => !matched.Contains(e.Id)).ToList();
+        var oldName = new Dictionary<ElementId, string>(); foreach (var e in unmatched) oldName[e.Id] = KeyName(e);
+        for (int i = 0; i < unmatched.Count; i++) { var kn0 = unmatched[i].get_Parameter(BuiltInParameter.REF_TABLE_ELEM_NAME); if (kn0 != null && !kn0.IsReadOnly) kn0.Set("~tmp" + i); }
+        int next = 0;
         foreach (var r in data) {
             if (r.Count == 0 || r[0] == "") continue;
             Element el; bool isNew = !byKey.TryGetValue(r[0], out el);
             if (isNew) {
-                if (pool.Count == 0) throw new InvalidOperationException("no key element left for " + r[0]);
-                el = pool[0]; pool.RemoveAt(0); var kn = el.get_Parameter(BuiltInParameter.REF_TABLE_ELEM_NAME); if (kn != null && !kn.IsReadOnly) kn.Set(r[0]); byKey[r[0]] = el; created++;
+                if (next >= unmatched.Count) throw new InvalidOperationException("no key element left for " + r[0]);
+                el = unmatched[next++]; var kn = el.get_Parameter(BuiltInParameter.REF_TABLE_ELEM_NAME); if (kn != null && !kn.IsReadOnly) kn.Set(r[0]); byKey[r[0]] = el; created++;
             } else updated++;
             for (int c = 0; c < cols.Count && c + 1 < r.Count; c++) {
                 var p = el.LookupParameter(cols[c]);
@@ -70,6 +78,7 @@ using (var t = new Transaction(doc, "key_schedule_fill " + A("schedule"))) {
                 else log.Add("param " + cols[c] + ": cannot set from '" + r[c + 1] + "'");
             }
         }
+        for (int i = next; i < unmatched.Count; i++) { var kn1 = unmatched[i].get_Parameter(BuiltInParameter.REF_TABLE_ELEM_NAME); if (kn1 != null && !kn1.IsReadOnly) kn1.Set(oldName[unmatched[i].Id]); }
         var names = new HashSet<string>(data.Where(r => r.Count > 0).Select(r => r[0]));
         foreach (var e in new FilteredElementCollector(doc, sch.Id)) { var n = KeyName(e); if (!names.Contains(n)) surplus.Add(n); }
         if (dry) t.RollBack(); else t.Commit();

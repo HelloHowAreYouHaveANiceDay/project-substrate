@@ -6,6 +6,9 @@
 // input: {"subdivisions":[{"outer":[[x,y],...],"holes":[[[x,y],...]],"type":"<ToposolidType name>","source":"<manifest id + page>","conf":"measured|drawn|inferred|assumed"}]}
 // Coordinates are feet in the model's internal origin. Run with --no-transaction: this script opens its own transaction per tile.
 //
+// Never delete SketchPlanes in bulk to clean up: toposolid sketch planes are owned by the toposolid, and deleting them deletes the
+// host and its subdivisions. Check with kit/qa_counts.cs (--expect the previous counts) after every step that removes elements.
+//
 // Why tiles: a Revit sub-division whose loop is too heavy hangs the API call, and one rollback then costs the whole batch.
 // Subdivisions are packed in order into tiles of at most tile_max_vertices vertices (default 200, outer + holes); each tile is
 // one Transaction, committed or rolled back on its own. A single subdivision above the cap is NOT split (its geometry would

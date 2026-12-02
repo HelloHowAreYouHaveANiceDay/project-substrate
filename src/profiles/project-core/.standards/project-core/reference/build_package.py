@@ -2,13 +2,14 @@
 """build_package.py -- generate the reference package PDF from reference/manifest.csv with `bim pdf`.
 
 Stdlib + the `bim` CLI. Usage:
-  python build_package.py <project-root> [--out FILE] [--internal] [--keep-work]
+  python build_package.py <project-root> [--out FILE] [--internal] [--keep-work] [--strict]
 
 Steps (all inputs come from the manifest and the merged standard; nothing is hand-assembled):
   1. select rows: status in package.include_status; rows whose terms are in package.exclude_terms are
      dropped unless --internal (then every page is stamped package.internal_stamp)
   2. write work/package/index.html (cover + index table grouped by tier) -> `bim pdf from-html`
-  3. PDFs go in as-is; images (kind in package.appendix_kinds) are wrapped one per page via `bim pdf from-html`;
+  3. PDFs go in as-is (each is probed with `bim pdf info` first: an unreadable one is listed as "not paginated:
+     unreadable PDF (<error>)", left out of the merge and counted in `skipped`; --strict aborts instead); images (kind in package.appendix_kinds) are wrapped one per page via `bim pdf from-html`;
      anything else (lidar, GIS, HTML captures, CSV) is listed in the index as "not paginated"
   4. `bim pdf page merge` (index first, then tier/date/id order). Each input is first copied to
      "<seq> R### <title>.pdf", so merge's per-source bookmarks read "R### title"
@@ -33,11 +34,15 @@ from check_reference import resolve_standard  # noqa: E402
 IMG_EXT = {".png", ".jpg", ".jpeg", ".gif", ".webp"}
 
 
+class PdfError(SystemExit):
+    pass
+
+
 def bim(*args):
     cmd = ["bim", "pdf", *args]
     p = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace")
     if p.returncode != 0:
-        raise SystemExit(f"bim pdf failed ({p.returncode}): {' '.join(cmd)}\n{p.stdout}\n{p.stderr}")
+        raise PdfError(f"bim pdf failed ({p.returncode}): {' '.join(cmd)}\n{p.stdout}\n{p.stderr}")
     try:
         return json.loads(p.stdout)
     except ValueError:
@@ -58,6 +63,7 @@ def main(argv=None):
     ap.add_argument("--out")
     ap.add_argument("--internal", action="store_true", help="include internal-only items and stamp every page")
     ap.add_argument("--project", help="project slug for the default file name")
+    ap.add_argument("--strict", action="store_true", help="abort on the first unreadable PDF (default: skip it)")
     ap.add_argument("--keep-work", action="store_true")
     a = ap.parse_args(argv)
     root = os.path.abspath(a.root)
@@ -81,13 +87,20 @@ def main(argv=None):
     rows.sort(key=lambda r: tuple(r.get(k, "") for k in order))
 
     # 3. paginate each row
-    items = []
+    items, unreadable = [], {}
     for r in rows:
         lp = os.path.join(root, r["local_path"])
         ext = os.path.splitext(lp)[1].lower()
         pdf = None
         if ext == ".pdf" and os.path.isfile(lp):
             pdf = lp
+            if not a.strict:
+                try:
+                    bim("info", lp)
+                except PdfError as e:
+                    lines = [x.strip() for x in str(e).splitlines() if x.strip()]
+                    unreadable[r["id"]] = (lines[-1] if lines else "bim pdf info failed")[:160]
+                    pdf = None
         elif ext in IMG_EXT and r["kind"] in pkg["appendix_kinds"] and os.path.isfile(lp):
             page = os.path.join(work, f"{r['id']}.html")
             with open(page, "w", encoding="utf-8") as f:
@@ -110,7 +123,8 @@ def main(argv=None):
             last_tier = r["tier"]
         trs.append("<tr>" + "".join(f"<td>{cell(x)}</td>" for x in (
             r["id"], r["title"], r["date"], r["issuer"], r["terms"], r["supports"],
-            "in package" if pdf else "not paginated: " + r["local_path"])) + "</tr>")
+            "in package" if pdf else (f"not paginated: unreadable PDF ({unreadable[r['id']]})" if r["id"] in unreadable
+                                      else "not paginated: " + r["local_path"]))) + "</tr>")
     idx_html = os.path.join(work, "index.html")
     with open(idx_html, "w", encoding="utf-8") as f:
         f.write("<html><head><style>@page{size:letter landscape;margin:0.5in}body{font:8.5pt sans-serif}"
@@ -156,7 +170,7 @@ def main(argv=None):
         for fn in os.listdir(work):
             os.remove(os.path.join(work, fn))
     print(json.dumps({"out": out.replace("\\", "/"), "items": len(items), "paginated": len(paged),
-                      "pages": page - 1, "internal": a.internal, "excluded_internal": 0 if a.internal else len(excluded)}))
+                      "pages": page - 1, "skipped": len(unreadable), "internal": a.internal, "excluded_internal": 0 if a.internal else len(excluded)}))
 
 
 if __name__ == "__main__":
