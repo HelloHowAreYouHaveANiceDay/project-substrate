@@ -69,6 +69,10 @@
         "sizes": {
           "type": "object"
         },
+        "disclaimer_sources": {
+          "type": "string",
+          "description": "What the sheet note says the model was built from, e.g. \"public records, lidar and aerial imagery\" (default). fill_sheet.cs writes it into the layout's disclaimer field. Mention drawings only when the reference manifest has a doc_type=drawing row (check_standard.py warns otherwise)."
+        },
         "set_order": {
           "type": "array",
           "items": {

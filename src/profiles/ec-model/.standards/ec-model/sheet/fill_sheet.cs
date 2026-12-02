@@ -7,15 +7,19 @@
 // Runs inside exec's transaction on the active document, which should have been started from the built template (it
 // carries the title block and the text types). If the text types are missing they are created from layout.styles
 // (TP-2), and if the title block family is missing it is loaded from args.rfa (the family file build.sh made).
-// Idempotent: a sheet that exists keeps its viewports; only the text notes this script wrote (tagged "ec-fill" in their Comments) are deleted and
-// rewritten; other notes on the sheet, e.g. view titles with an "ec-" type, are kept.
-// args.firm: the firm name; when given, the title block family's static "FIRM NAME" text is replaced (EditFamily + reload).
+// Idempotent: a sheet that exists keeps its viewports; only the text notes this script wrote are deleted and rewritten.
+// Ownership is by TYPE: a TextNote has no Comments parameter in Revit 2026, so the script writes with dedicated types named
+// "<prefix>fill-<style>" (ec-fill-small ...), created from the layout styles. Other notes on the sheet, e.g. view titles with an "ec-" type, are kept.
+// args.firm is NOT handled here (EditFamily needs no open transaction): run sheet/set_firm.cs with --no-transaction first.
+// args.disclaimer_sources (standard.json sheet.disclaimer_sources; default "public records, lidar and aerial imagery") fills the layout's
+// "disclaimer" field; a sheet entry may carry its own full "disclaimer" text instead.
 // scale "auto": the common scale of the sheet's viewports (1" = N'-0" or 1:N), "AS NOTED" when they differ or none. Values live on the SHEET because Revit cannot create
 // parameter-bound labels in a family.
 using System.IO;
 using System.Text.Json;
 
 Func<string, string> A = k => args != null && args.ContainsKey(k) && args[k] != null ? args[k].ToString() : "";
+if (A("firm") != "") return new { ok = false, error = "firm-not-supported", hint = "run sheet/set_firm.cs with --no-transaction (EditFamily cannot run inside exec's transaction), then fill_sheet.cs without args.firm" };
 string layoutPath = A("layout");
 if (layoutPath == "" || !args.ContainsKey("sheets")) return new { ok = false, error = "args.layout and args.sheets are required" };
 if (doc == null) return new { ok = false, error = "no active document" };
@@ -51,27 +55,23 @@ foreach (var p in L.GetProperty("styles").EnumerateObject()) {
     types[p.Name] = nt.Id; created.Add(prefix + p.Name);
 }
 
+// owned types: notes written by this script use "<prefix>fill-<style>"; that type is the ownership mark (TextNote has no Comments)
+const string TAG = "ec-fill";
+var fillTypes = new Dictionary<string, ElementId>();
+foreach (var p in L.GetProperty("styles").EnumerateObject()) {
+    string fname = prefix + "fill-" + p.Name;
+    var have = new FilteredElementCollector(doc).OfClass(typeof(TextNoteType)).Cast<TextNoteType>().FirstOrDefault(x => x.Name == fname);
+    if (have == null) { have = (doc.GetElement(types[p.Name]) as TextNoteType).Duplicate(fname) as TextNoteType; created.Add(fname); }
+    fillTypes[p.Name] = have.Id;
+}
+var fillIds = new HashSet<ElementId>(fillTypes.Values);
+string disclaimerSources = A("disclaimer_sources") != "" ? A("disclaimer_sources") : "public records, lidar and aerial imagery";
+
 var S = L.GetProperty("strip");
 double x0 = S.GetProperty("x0").GetDouble(), x1 = S.GetProperty("x1").GetDouble(), pad = S.GetProperty("pad").GetDouble();
 var rows = new Dictionary<string, JsonElement>();
 foreach (var r in L.GetProperty("rows").EnumerateArray()) rows[r.GetProperty("id").GetString()] = r;
 
-const string TAG = "ec-fill";
-string firm = A("firm"); bool firmSet = false;
-if (firm != "" && firm != "FIRM NAME") {
-    Document fd = null;
-    try {
-        fd = doc.EditFamily(sym.Family);
-        using (var ft = new Transaction(fd, "firm name")) {
-            ft.Start();
-            foreach (var tn in new FilteredElementCollector(fd).OfClass(typeof(TextNote)).Cast<TextNote>().Where(n => n.Text.Trim() == "FIRM NAME").ToList()) { tn.Text = firm; firmSet = true; }
-            ft.Commit();
-        }
-        if (firmSet) fd.LoadFamily(doc, new FamilyLoadOptions());
-    } catch (Exception ex) { return new { ok = false, error = "firm-name-failed", detail = ex.Message }; }
-    finally { if (fd != null) fd.Close(false); }
-    sym = findSym(); if (sym != null && !sym.IsActive) sym.Activate();
-}
 Func<ViewSheet, string> autoScale = sh => {
     var sc = sh.GetAllViewports().Select(id => (doc.GetElement(id) as Viewport)).Where(vp => vp != null)
         .Select(vp => (doc.GetElement(vp.ViewId) as View)).Where(v => v != null).Select(v => v.Scale).Distinct().ToList();
@@ -89,16 +89,20 @@ foreach (var s in sheetsArg.EnumerateArray()) {
     if (s.TryGetProperty("name", out var nm)) sheet.Name = nm.GetString();
 
     var owned = new FilteredElementCollector(doc, sheet.Id).OfClass(typeof(TextNote)).Cast<TextNote>()
-        .Where(n => { var c = n.get_Parameter(BuiltInParameter.ALL_MODEL_INSTANCE_COMMENTS); return c != null && c.AsString() == TAG; })
+        .Where(n => fillIds.Contains(n.GetTypeId()))
         .Select(n => n.Id).ToList();
     if (owned.Count > 0) doc.Delete(owned);
 
     int written = 0;
     foreach (var fp in L.GetProperty("fields").EnumerateObject()) {
-        if (!s.TryGetProperty(fp.Name, out var v)) continue;
-        string text = v.ValueKind == JsonValueKind.Array
-            ? string.Join("\r", v.EnumerateArray().Select(e => e.GetString()))
-            : v.GetString();
+        string text;
+        if (s.TryGetProperty(fp.Name, out var v))
+            text = v.ValueKind == JsonValueKind.Array
+                ? string.Join("\r", v.EnumerateArray().Select(e => e.GetString()))
+                : v.GetString();
+        else if (fp.Name == "disclaimer")
+            text = "Built from " + disclaimerSources + " as retrieved; every element carries a source and a confidence. Verify in the field before use.";
+        else continue;
         if (fp.Name == "scale" && text == "auto") text = autoScale(sheet);
         if (string.IsNullOrEmpty(text)) continue;
         var fdef = fp.Value;
@@ -109,16 +113,10 @@ foreach (var s in sheetsArg.EnumerateArray()) {
             if (col == 0) right = sp.GetDouble(); else left = sp.GetDouble();
         }
         double yTop = r.GetProperty("y1").GetDouble() - fdef.GetProperty("dy").GetDouble();
-        var o = new TextNoteOptions(types[fdef.GetProperty("style").GetString()]) { HorizontalAlignment = HorizontalTextAlignment.Left };
+        var o = new TextNoteOptions(fillTypes[fdef.GetProperty("style").GetString()]) { HorizontalAlignment = HorizontalTextAlignment.Left };
         var note = TextNote.Create(doc, sheet.Id, new XYZ(FT(left + pad), FT(yTop), 0), FT(right - left - 2 * pad), text, o);
-        note.get_Parameter(BuiltInParameter.ALL_MODEL_INSTANCE_COMMENTS).Set(TAG);
         written++;
     }
     done.Add(new { number, id = sheet.Id.ToString(), created = createdSheet, replaced = owned.Count, written });
 }
-return new { ok = true, titleBlock = family, textTypesCreated = created, firmSet, sheets = done };
-
-class FamilyLoadOptions : IFamilyLoadOptions {
-    public bool OnFamilyFound(bool familyInUse, out bool overwriteParameterValues) { overwriteParameterValues = true; return true; }
-    public bool OnSharedFamilyFound(Family sharedFamily, bool familyInUse, out FamilySource source, out bool overwriteParameterValues) { source = FamilySource.Family; overwriteParameterValues = true; return true; }
-}
+return new { ok = true, titleBlock = family, textTypesCreated = created, owner = TAG, sheets = done };

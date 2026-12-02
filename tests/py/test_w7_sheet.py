@@ -17,13 +17,14 @@ def read(*p):
 
 def test_fill_sheet_deletes_only_its_own_tagged_notes():
     s = read(EC, "sheet", "fill_sheet.cs")
-    assert "ALL_MODEL_INSTANCE_COMMENTS" in s and "ec-fill" in s
-    assert "types.ContainsValue(n.GetTypeId())" not in s  # the old type-based delete
+    assert "ALL_MODEL_INSTANCE_COMMENTS" not in s  # a TextNote has no Comments parameter (Revit 2026)
+    assert "fillIds.Contains(n.GetTypeId())" in s and "ec-fill" in s
+    assert "types.ContainsValue(n.GetTypeId())" not in s  # never every ec- type: view titles use one
 
 
 def test_fill_sheet_takes_firm_name():
-    s = read(EC, "sheet", "fill_sheet.cs")
-    assert 'A("firm")' in s and "EditFamily" in s and "FIRM NAME" in s
+    s = read(EC, "sheet", "set_firm.cs")
+    assert 'A("firm")' in s and "EditFamily" in s and "FIRM NAME" in s and "--no-transaction" in s
 
 
 def test_fill_sheet_scale_auto():

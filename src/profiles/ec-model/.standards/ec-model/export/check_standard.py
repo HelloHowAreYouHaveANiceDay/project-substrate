@@ -15,6 +15,7 @@ What it checks:
 Prints one JSON object (ok, standard_chain, errors, warnings). Exit 0 when clean, 1 on any error. Stdlib only.
 """
 import argparse
+import csv
 import json
 import os
 import re
@@ -222,6 +223,22 @@ def check_set(std, final):
     return errs, warns
 
 
+def check_disclaimer(std, root):
+    """sheet.disclaimer_sources feeds the title block note. Claiming 'drawings' needs a drawing in the reference manifest."""
+    src = std.get("sheet", {}).get("disclaimer_sources", "")
+    if not isinstance(src, str) or "drawing" not in src.lower():
+        return []
+    manifest = os.path.join(root, "reference", "manifest.csv")
+    try:
+        with open(manifest, encoding="utf-8", newline="") as f:
+            has = any((r.get("doc_type") or "").strip() == "drawing" for r in csv.DictReader(f))
+    except OSError:
+        has = False
+    if has:
+        return []
+    return ["sheet.disclaimer_sources says %r but reference/manifest.csv has no doc_type=drawing row; the sheet note would claim drawings that were not used" % src]
+
+
 def semver_caret_ok(have, want):
     m = re.match(r"^\^(\d+)", want)
     return bool(m) and have.split(".")[0] == m.group(1)
@@ -274,6 +291,7 @@ def run(path, root, final):
     e2, w2 = check_set(std, final)
     errs += e2
     warns += w2
+    warns += check_disclaimer(std, root)
     return {"ok": not errs, "standard_chain": [c.replace("\\", "/") for c in chain], "errors": errs, "warnings": warns}
 
 
