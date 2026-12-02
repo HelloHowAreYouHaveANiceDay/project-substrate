@@ -1,0 +1,29 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "project-substrate/project-core/reference/manifest.schema.json",
+  "title": "reference/manifest.csv row",
+  "description": "One row per reference item. CSV columns appear in the order of x-column-order; list cells (supports) are ';'-separated. Enumerations for issuer, doc type, kind, tier, terms and status come from the merged standard (reference-standard.json + project reference/standard.json), so check_reference.py validates them, not this schema alone.",
+  "x-column-order": ["id", "title", "date", "issuer", "doc_type", "kind", "source_url", "retrieved", "local_path", "sha256", "bytes", "terms", "tier", "supports", "status", "duplicate_of", "notes"],
+  "type": "object",
+  "required": ["id", "title", "date", "issuer", "doc_type", "kind", "source_url", "retrieved", "local_path", "sha256", "terms", "tier", "supports", "status"],
+  "additionalProperties": false,
+  "properties": {
+    "id":         {"type": "string", "pattern": "^R[0-9]{3,}[a-z]?$", "description": "R### stable id, never reused; letter suffix for a companion file (world file, .prj)"},
+    "title":      {"type": "string", "minLength": 3, "description": "the document's own title, as printed"},
+    "date":       {"type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$", "description": "document date, as in the file name; 00 for unknown month/day"},
+    "issuer":     {"type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$", "description": "issuer code from standard.issuers"},
+    "doc_type":   {"type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$", "description": "code from standard.doc_types"},
+    "kind":       {"type": "string", "description": "one of standard.kinds; must fit the area the file sits in (standard.area_kinds)"},
+    "source_url": {"type": "string", "description": "where it came from: http(s) URL, 'pra:<R### of the request>', 'field:<visit date>' or 'received:<from whom>'; never a scratch path"},
+    "retrieved":  {"type": "string", "pattern": "^([0-9]{4}-[0-9]{2}-[0-9]{2})?$", "description": "date we got it; required unless status=requested"},
+    "local_path": {"type": "string", "description": "path relative to the project root, forward slashes, under reference/; empty only when status=requested or withdrawn"},
+    "sha256":     {"type": "string", "pattern": "^([0-9a-f]{64})?$", "description": "hex sha256 of the original bytes; fixed at intake and never edited"},
+    "bytes":      {"type": "string", "pattern": "^[0-9]*$"},
+    "terms":      {"type": "string", "description": "one of standard.terms"},
+    "tier":       {"type": "string", "pattern": "^T[1-5]$", "description": "trust tier: T1 measured > T2 GIS/ortho > T3 drawings > T4 permits/records > T5 news"},
+    "supports":   {"type": "string", "description": "';'-separated claims this item backs: model:<element or slice>, conflict:<C##>, finding:<file#section>, sheet:<number>, pra:<R###>; '-' if none yet"},
+    "status":     {"type": "string", "description": "one of standard.status"},
+    "duplicate_of": {"type": "string", "pattern": "^(R[0-9]{3,}[a-z]?)?$", "description": "required when status=duplicate"},
+    "notes":      {"type": "string"}
+  }
+}

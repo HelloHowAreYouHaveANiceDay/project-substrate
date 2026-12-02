@@ -3,7 +3,7 @@
 The generic layer of an agentic, bim-cli powered project: skeleton, reference-folder tools, export checks, QA
 checklist, templates, agent fragments and the pinned exec runner.
 
-## Unreleased
+## 1.2.0
 
 - `kit/run.py`: `--no-transaction` (passthrough to exec for saves, family loads and `OpenAndActivateDocument`; refused with
   `--rollback-first` or `--elements` above 20) and `--quiet` (prints only ok/counts/errors; the full reply goes to `--log`).

@@ -1,0 +1,30 @@
+{
+  "profile": "project-core",
+  "version": "1.2.0",
+  "commands": [
+    {
+      "id": "project",
+      "tool": "project",
+      "run": [
+        "uv",
+        "run",
+        "--no-project",
+        "python",
+        ".standards/project-core/check_project.py",
+        "."
+      ]
+    },
+    {
+      "id": "reference",
+      "tool": "reference",
+      "run": [
+        "uv",
+        "run",
+        "--no-project",
+        "python",
+        ".standards/project-core/reference/check_reference.py",
+        "."
+      ]
+    }
+  ]
+}

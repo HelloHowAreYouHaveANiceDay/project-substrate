@@ -1,0 +1,133 @@
+{
+  "standard": "project-reference",
+  "schema": 1,
+  "profile": "firm",
+  "doc": "reference/README.md",
+  "layout": {
+    "reference_root": "reference",
+    "areas": {
+      "docs":     "received and public documents: drawings, specs, bids, contracts, staff reports, minutes, resolutions, permits",
+      "measured": "measured data as delivered: lidar tiles, DEMs, survey, GIS layers, parcel pulls",
+      "imagery":  "orthos, historic aerials, street-level and news photos, as downloaded",
+      "records":  "correspondence and records requests: PRA letters as sent, replies and productions as received",
+      "field":    "site-visit material as captured: photos, field notes, sketches, measurements",
+      "web":      "web captures kept as evidence: agenda pages, listings, saved HTML"
+    },
+    "derived_roots": ["work", "model"],
+    "issued_root": "issued",
+    "allowed_root_files": ["manifest.csv", "standard.json", "README.md", ".gitkeep", ".gitattributes"]
+  },
+  "naming": {
+    "pattern": "^(?P<date>\\d{4}-(?:0[0-9]|1[0-2])-(?:[0-2][0-9]|3[01]))_(?P<issuer>[a-z0-9]+(?:-[a-z0-9]+)*)_(?P<doctype>[a-z0-9]+(?:-[a-z0-9]+)*)_(?P<short>[a-z0-9]+(?:-[a-z0-9]+)*)(?P<ext>(?:\\.[a-z0-9]+)+)$",
+    "date_rule": "the document's own date (issue, adoption, capture, flight); 00 for an unknown month or day; never the download date (that goes in manifest.retrieved)",
+    "companion_ext": [".pgw", ".tfw", ".jgw", ".prj", ".aux.xml", ".xml"],
+    "max_length": 120
+  },
+  "issuers": {
+    "usgs": "US Geological Survey (3DEP lidar, historic photo)",
+    "fema": "FEMA (flood maps, FEMA-funded lidar)",
+    "usda": "USDA FSA (NAIP)",
+    "noaa": "NOAA",
+    "census": "US Census Bureau",
+    "esri": "Esri (World Imagery, Wayback) - terms: internal-only",
+    "google": "Google (Street View, Earth) - terms: internal-only",
+    "msft": "Microsoft (building footprints)",
+    "overture": "Overture Maps Foundation",
+    "osm": "OpenStreetMap contributors (ODbL)",
+    "ucsb": "UCSB Library aerial photo collection",
+    "ca-hcd": "California Dept. of Housing and Community Development",
+    "ca-cpuc": "California Public Utilities Commission",
+    "ca-opr": "California OPR / CEQAnet",
+    "ca-dgs": "California Dept. of General Services",
+    "ca-dsa": "California Division of the State Architect",
+    "nyc-dob": "NYC Department of Buildings",
+    "nyc-dof": "NYC Department of Finance (ACRIS)",
+    "nyc-dcp": "NYC Department of City Planning",
+    "self": "us (site visits, our own measurements, our records requests)",
+    "unknown": "issuer not yet identified - fix before issue"
+  },
+  "doc_types": {
+    "dwg": "drawing set or sheet",
+    "spec": "specifications / project manual",
+    "ifb": "invitation for bids / bid package",
+    "rfp": "request for proposals",
+    "addm": "addendum",
+    "bidtab": "bid tabulation or bid result",
+    "contract": "contract, agreement or amendment",
+    "co": "change order",
+    "noc": "notice of completion",
+    "staff-rpt": "staff report or agenda item cover sheet",
+    "agenda": "agenda or agenda packet",
+    "minutes": "minutes",
+    "reso": "resolution or ordinance",
+    "award": "grant or funding award",
+    "permit": "permit, permit index or inspection record",
+    "pna": "physical needs or condition assessment",
+    "ceqa": "CEQA/NEPA filing",
+    "report": "other report or presentation",
+    "lidar": "lidar point cloud tile",
+    "dem": "elevation raster",
+    "gis": "GIS vector layer or parcel pull",
+    "footprints": "building footprint layer",
+    "ortho": "orthophoto",
+    "aerial": "historic or oblique aerial photo",
+    "street": "street-level imagery",
+    "photo": "news, contractor or other ground photo",
+    "web": "saved web page",
+    "pra": "records request as sent",
+    "pra-resp": "records request response or production",
+    "corr": "correspondence (email, letter)",
+    "field-notes": "site-visit notes, sketches, measurements",
+    "field-photo": "site-visit photo"
+  },
+  "kinds": ["document", "drawing", "measured", "gis", "imagery", "photo", "web", "correspondence", "records-request", "field"],
+  "area_kinds": {
+    "docs": ["document", "drawing"],
+    "measured": ["measured", "gis"],
+    "imagery": ["imagery", "photo"],
+    "records": ["correspondence", "records-request", "document", "drawing"],
+    "field": ["field", "photo"],
+    "web": ["web"]
+  },
+  "tiers": {
+    "T1": "measured: lidar, survey, field measurement",
+    "T2": "georeferenced GIS and orthophoto",
+    "T3": "drawings and specifications (design intent, not as-built)",
+    "T4": "permits, contracts, staff reports and other official records",
+    "T5": "news, oblique or uncontrolled imagery, informal sources"
+  },
+  "terms": {
+    "public-domain": "no restriction (US federal works)",
+    "public-record": "government record obtained publicly or by records request; cite when reused",
+    "open-licence": "open licence with attribution or share-alike (ODbL, CDLA, CC-BY); name it in notes",
+    "internal-only": "copyrighted or licence-restricted (commercial imagery, news photos): internal QA only, never on issued sheets or an external package",
+    "confidential": "received in confidence or contains personal data: never leaves the project",
+    "unknown": "not yet determined: treat as internal-only"
+  },
+  "internal_only_issuers": ["esri", "google"],
+  "internal_terms": ["internal-only", "confidential", "unknown"],
+  "status": {
+    "active": "current; cite it",
+    "superseded": "a later item replaces it; keep for history",
+    "duplicate": "same bytes as another row; keep one copy, this row points at it",
+    "requested": "asked for (records request); no file yet",
+    "withdrawn": "found wrong or irrelevant; kept so the id is never reused"
+  },
+  "file_required_status": ["active", "superseded"],
+  "derived": {
+    "ext": [".py", ".pyc", ".ipynb", ".cs", ".sh", ".npz", ".rvt", ".rfa", ".rte", ".log", ".bimpdf"],
+    "dirs": ["__pycache__", ".venv", "node_modules", ".git", "out", "renders", "prep"],
+    "name_markers": ["_preview", "-preview", "_crop", "-crop", "contact", "-ocr", "_ocr", "-clip", "_clip", "-render", "_render", "-overlay"],
+    "text_extraction": "a .txt whose stem matches a sibling .pdf/.html is an extraction and belongs in work/"
+  },
+  "scratch_patterns": ["/appdata/local/temp/", "/appdata/local/hermes/cache/", "/tmp/", "\\temp\\", "/scratch/"],
+  "package": {
+    "out": "issued/<yyyy-mm-dd>_self_reference-package_<project>.pdf",
+    "include_status": ["active"],
+    "exclude_terms": ["internal-only", "confidential", "unknown"],
+    "internal_stamp": "INTERNAL - NOT FOR ISSUE",
+    "order": ["tier", "date", "id"],
+    "appendix_kinds": ["imagery", "photo", "field"],
+    "attach_manifest": true
+  }
+}
