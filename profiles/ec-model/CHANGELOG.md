@@ -4,6 +4,13 @@ The existing-conditions overlay: sheet layouts (ANSI B 11x17, Arch D), the title
 `EC-Template-2026.rte`, `EC_*` shared parameters, the Revit scripts (sheet set, parameter check, tiled subdivisions,
 prototype copy), the lidar footprint kit, QA checklists and templates. Requires `project-core@^1`.
 
+## Unreleased
+
+- `kit/preflight.py` and a `preflight` block in `firm.json` / `standard.schema.json` (min bim and driver versions, required verb args, kit files, forbidden strings). It prints `{ok, missing}` and exits non-zero on a miss, so a plan says "run preflight.py, ok:true" instead of a prose flag check (TP-E1).
+- `templates/MODEL-PLAN.md`: an `Openings` section with `front:` / `rear:` sequence strings (`|` = party wall) as data, head = sill + family height, a "compare with source elevation" step for M6 and M9, and a preflight-only precondition (TP-E1, TP-E2).
+- `kit/openings_from_module.cs`: places doors and windows on a building's front and rear walls from the sequence strings, split at party walls, with source/confidence/conflict tags, `dry:true`, and per-type counts and `noHost` in the result (SB-E1).
+- `params/bindings.json` + `EC_SharedParams.txt`: `EC_PermitNo`, `EC_PermitRecord`, `EC_PlanType`, `EC_PermitConf`, `EC_TypeConf` (text, same categories as `EC_BuildingId`) (SB-E4).
+
 ## 1.1.2
 
 - `sheet/fill_sheet.cs`: owns its notes by TYPE (`ec-fill-<style>`), not by Comments (a TextNote has no Comments parameter in Revit 2026, so every sheet threw). Other `ec-` notes such as view titles survive a rerun. New `sheet/set_firm.cs` (run with `--no-transaction`); `fill_sheet.cs` refuses `args.firm`. The layout's `disclaimer` is a field, filled from `sheet.disclaimer_sources`, and `check_standard.py` warns when it is missing.

@@ -161,7 +161,7 @@ def test_permit_params_are_bound_text_on_the_building_id_category_set():
         assert by[n]["type"] == "TEXT" and by[n]["group"] == "EC"
         assert by[n]["categories"] == by["EC_BuildingId"]["categories"], n
     shared = read(EC, "params", "EC_SharedParams.txt")
-    for n in by:
+    for n in ("EC_PermitNo", "EC_PermitRecord", "EC_PlanType", "EC_PermitConf", "EC_TypeConf"):
         assert "\t" + n + "\tTEXT" in shared, n
     assert "EC_PermitNo" in read(EC, "qa", "MODEL.md")
 

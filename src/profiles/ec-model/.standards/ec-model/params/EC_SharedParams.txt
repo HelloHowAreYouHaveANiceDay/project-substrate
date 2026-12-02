@@ -31,6 +31,11 @@ PARAM	598df403-612e-5eda-9a28-4357e38414ff	EC_Notes	TEXT		1	1	Free notes	1	0
 PARAM	6cd96797-fb57-5f51-97f8-f18e602554d2	EC_SheetConflicts	TEXT		1	1	Conflicts shown on a sheet	1	0
 PARAM	0851dd1a-0e7d-5e05-9579-a8d44192d082	EC_ModelVersion	TEXT		1	1	Model version stamp	1	0
 PARAM	ec639f98-0ca1-53aa-95e7-b129475d95f6	EC_IssueStatus	TEXT		1	1	Issue status text for the title strip	1	0
+PARAM	80cc26a6-5967-593c-8346-61350a2ffec0	EC_PermitNo	TEXT		1	1	Building permit number the building was matched to	1	0
+PARAM	181a3366-7070-5024-b8a4-d5afbff6e674	EC_PermitRecord	TEXT		1	1	Permit register record id or row the match came from	1	0
+PARAM	c5f5cfb8-839a-520d-a1ff-339bb3efd75c	EC_PlanType	TEXT		1	1	Plan or model type the permit record names (for example a unit plan type)	1	0
+PARAM	102cc259-9e63-580a-b879-3024e207b47e	EC_PermitConf	TEXT		1	1	Confidence of the permit-to-building match (measured, drawn, inferred, assumed)	1	0
+PARAM	89a7160e-3200-5495-a036-4aeec8e41db5	EC_TypeConf	TEXT		1	1	Confidence of the building or plan type (measured, drawn, inferred, assumed)	1	0
 PARAM	a1d1bdfa-fa7f-5d53-aebc-06b48f711a51	EC_Manufacturer	TEXT		2	1	Manufacturer, from the installed-product record	1	0
 PARAM	ec035e13-193b-57a5-b928-8e2f1127c2f0	EC_Model	TEXT		2	1	Model number	1	0
 PARAM	2dd69bf8-7344-5277-94f0-160f31d9104f	EC_SpecSection	TEXT		2	1	Specification section	1	0

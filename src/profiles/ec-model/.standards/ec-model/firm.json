@@ -62,5 +62,26 @@
   },
   "gate": {
     "waivers": []
+  },
+  "preflight": {
+    "min_versions": {
+      "bim": "0.40.4"
+    },
+    "verb_args": [
+      { "verb": "revit export", "arg": "order" },
+      { "verb": "revit exec", "arg": "timeout" },
+      { "verb": "revit exec", "arg": "no-transaction" },
+      { "verb": "revit exec", "arg": "allow-no-doc" },
+      { "verb": "revit exec", "arg": "args-json" },
+      { "verb": "revit exec", "arg": "dismiss-stale-dialogs" }
+    ],
+    "kit_files": [
+      "kit/preflight.py",
+      "kit/shell_from_footprint.cs",
+      "kit/openings_from_module.cs",
+      "kit/qa_counts.cs",
+      "kit/prep_buildings.py"
+    ],
+    "forbidden": []
   }
 }
