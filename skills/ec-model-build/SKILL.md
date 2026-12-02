@@ -62,3 +62,12 @@ Hide topography and planting in per-building review plans. Shaded 3D shows subdi
 - **Export:** `bim revit export --out <absolute path>` (not `--output`), with `--sheets` and `--order` for sheets outside a set. A 3D `export-image` at 2000 px takes about 180 s; pass `--timeout`.
 - **Sheet text:** the disclaimer must not claim drawings when the reference holds none. Label the first issue export "ISSUE 1", not DRAFT.
 - **Sheet craft:** a legend lists only what its view shows, view titles stay short enough not to wrap, and crops keep a margin so site edges are not cut.
+
+## Lessons from a third site (generic)
+- **Preconditions are machine-checked, not prose.** `bim <verb> --help` prints JSON: check for `"name": "<arg>"` in it, never grep for the literal `--<flag>` (a card that did so stopped falsely). Once `kit/preflight.py` ships (ec-model 1.1.3), a plan's precondition is "preflight reports ok:true".
+- **Write openings as sequence strings.** In the plan, give each elevation (front AND rear) one string read off the source, one character per opening, `|` = party wall (`front: W W D W | W D W W`). A single bay plus "repeat per bay" loses the mirror about the party wall, and an unlisted rear door is never built. State the head as sill + family height (a 3 ft window on a 3 ft sill heads at 6 ft). The openings slice renders one elevation next to the source page and vision-checks that the sequence matches; the QA slice repeats the check.
+- **Sheet text:** hide trees above the section box and print the scale on 3D sheets. Say on the sheet when the source site plan is rotated, and note where a register prints raw lidar values but the model uses the type median.
+- **Schedules:** a schedule row can't be shorter than 0.167 in, so plan a long register across two sheets.
+- **Scanned sources:** with no OCR, render pages at zoom 3 or more and read them with vision; cite the page.
+- **Permit portals keyed to former parcel numbers:** search by address and each neighbouring number, reset the form between queries, and parse permit descriptions into a building register with the permit id as each value's source.
+- **Template gaps seen so far (fixed by the next template build):** the title block may still carry old static disclaimer text, there is no no-title viewport type, and door/window subcategory line colours may be green. Check them on a fresh project before building sheets.

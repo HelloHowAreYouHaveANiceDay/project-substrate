@@ -37,6 +37,7 @@ description: "Use when planning work as reviewed, serial slices."
 - A corrections message sent to a running slice is usually not seen. Put it in the BRIEF and in the next unstarted card.
 - A defect list that arrives after the next slice began becomes a dedicated fix slice linked ahead of the rest.
 - Look at rendered output yourself (contact sheets, page images); do not rely on a slice's own claim.
+- **Run-card environment (unattended runs):** `execute_code`, heredocs and `xargs` are blocked, so write a script file and run it. Long lidar/imagery fetches need `BIM_DRIVER_TIMEOUT_SECS=3600` until the pinned bim raises the 300 s default. Check tool preconditions as `"name": "<arg>"` in the JSON of `bim <verb> --help` (never grep for `--<flag>`). Render scanned PDFs at zoom 3 or more to read them.
 
 ## Review and handoff
 A finished slice states: the change request link and head commit, tests run, deviations, and anything unverified. A reviewer approves that exact head. Releases need an explicit recorded go in the BRIEF; without it the slice reports "ready to tag <version> at <commit>".

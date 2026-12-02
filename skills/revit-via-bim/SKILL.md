@@ -20,7 +20,7 @@ description: "Use when scripting Revit through the bim revit CLI."
 - **Timeout is not a hang.** A slow script can report dialog-blocked while Revit is still working. Before restarting check `bim revit instances` for `busy` and count the elements; restarting a busy instance drops unsaved work.
 - **Dialogs.** A modal dialog blocks exec. If `bim revit health` fails twice, 60 s apart, restart, re-open and replay from the last saved script.
 - **Save between batches** for long jobs. A crash then costs one batch.
-- Use `--allow-no-doc --no-transaction` for scripts that open or save documents themselves.
+- Use `--allow-no-doc --no-transaction` for scripts that open or save documents themselves. A project-creating script (`new_project.cs`) runs with no active document, so it needs both flags.
 
 ## Opening a scratch copy (detached)
 ```csharp
