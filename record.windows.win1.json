@@ -17,7 +17,7 @@
   "os": "windows",
   "host": "DESKTOP-E3QEBQB",
   "signer": "hermes@win1",
-  "created": "2026-12-02T17:35:32Z",
+  "created": "2026-12-02T17:36:56Z",
   "outcome": "pass",
   "reason": null,
   "suites": [
@@ -25,35 +25,35 @@
       "id": "standards",
       "required": true,
       "status": "passed",
-      "duration_s": 0.4,
+      "duration_s": 0.5,
       "log_sha256": "2d3e8704d868795869ce70532c6a821a04f7cf1017e927210aede89459f996ef"
     },
     {
       "id": "privacy",
       "required": true,
       "status": "passed",
-      "duration_s": 0.5,
+      "duration_s": 0.7,
       "log_sha256": "732cbda70bece6136450dd9dde59de3d0208a10a40a31e9c6effdd788387ef78"
     },
     {
       "id": "node-tests",
       "required": true,
       "status": "passed",
-      "duration_s": 7.3,
-      "log_sha256": "4901337bf22417ba9ba550db22862f1c1a6db0457ac833426b3a2666dc150b0a"
+      "duration_s": 19.4,
+      "log_sha256": "b4758643c313ce839ba5bb7075a01cc402635e7ea1be5f2e07b13e55c3172044"
     },
     {
       "id": "py-tests",
       "required": true,
       "status": "passed",
-      "duration_s": 53.2,
-      "log_sha256": "6520e07bfdd9bf8fd9785a5f12377b88bfd957381cf3e73d429e7cc4f0be0786"
+      "duration_s": 61.1,
+      "log_sha256": "5069071d7accf810f747f9e3b614b3b9f15f3d5c074a37a0bb87976e5ed4fcda"
     },
     {
       "id": "secret-scan",
       "required": true,
       "status": "passed",
-      "duration_s": 0.3,
+      "duration_s": 0.6,
       "log_sha256": "01f2b79adf714743300d49d21e3d1287068900eefe60f9ab682f34eaeb81e8fe"
     }
   ]
