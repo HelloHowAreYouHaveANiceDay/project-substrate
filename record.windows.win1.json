@@ -1,0 +1,60 @@
+{
+  "schema": "ci-record/1",
+  "key": "8f45de614811d6083b9978b76d5c046917d4d1b61e4e56bdce6680031ad64dbb",
+  "tree": "fc1df2a2e8cdce09f82ed3c6f8f83665d7498147",
+  "commit": "55d4ed725163573c238814737a7ac23aa3ef5ec3",
+  "base": "40243e381261de3cd33820385057e39dbd4874ec",
+  "ci_local_version": "1.6.0",
+  "toolchain": {
+    "os": "windows",
+    "arch": "x64",
+    "probes": {
+      "node": "24.14.1",
+      "uv": "0.13.8"
+    }
+  },
+  "manifest_sha256": "61f07584455ca27ff371f3b7f5d36cd2629b3228ade34f5bb3d9ef6de94c1777",
+  "os": "windows",
+  "host": "DESKTOP-E3QEBQB",
+  "signer": "hermes@win1",
+  "created": "2026-12-02T17:44:10Z",
+  "outcome": "pass",
+  "reason": null,
+  "suites": [
+    {
+      "id": "standards",
+      "required": true,
+      "status": "passed",
+      "duration_s": 0.4,
+      "log_sha256": "2d3e8704d868795869ce70532c6a821a04f7cf1017e927210aede89459f996ef"
+    },
+    {
+      "id": "privacy",
+      "required": true,
+      "status": "passed",
+      "duration_s": 0.6,
+      "log_sha256": "732cbda70bece6136450dd9dde59de3d0208a10a40a31e9c6effdd788387ef78"
+    },
+    {
+      "id": "node-tests",
+      "required": true,
+      "status": "passed",
+      "duration_s": 7.7,
+      "log_sha256": "3e94a29b0a8e16246fe642ac784eb2b8a7d796518af5af9671dd333d2fbdb513"
+    },
+    {
+      "id": "py-tests",
+      "required": true,
+      "status": "passed",
+      "duration_s": 68.8,
+      "log_sha256": "6c6c913d3a407b5d610b3376897a5306325ac4d0b279454bcbf648424f920ba2"
+    },
+    {
+      "id": "secret-scan",
+      "required": true,
+      "status": "passed",
+      "duration_s": 0.3,
+      "log_sha256": "01f2b79adf714743300d49d21e3d1287068900eefe60f9ab682f34eaeb81e8fe"
+    }
+  ]
+}
