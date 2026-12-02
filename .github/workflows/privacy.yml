@@ -1,0 +1,22 @@
+name: privacy
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  privacy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      # The denylist never lives in the repo. Fork PRs get no secret, so the gate is skipped there
+      # (it still runs the pattern checks); main always requires it.
+      - name: privacy gate (patterns + private denylist)
+        env:
+          SUBSTRATE_DENYLIST: ${{ secrets.SUBSTRATE_DENYLIST }}
+        run: |
+          if [ -n "$SUBSTRATE_DENYLIST" ]; then node scripts/privacy.mjs --require-denylist; else node scripts/privacy.mjs; fi
