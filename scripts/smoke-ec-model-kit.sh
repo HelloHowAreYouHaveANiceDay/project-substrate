@@ -7,7 +7,8 @@
 # 1. new_project.cs from src/.../revit/EC-Template-2026.rte -> <out>/kit-smoke.rvt (activated)
 # 2. scripts/smoke/inventory.cs: wall/roof/floor types, door/window/tag/title families, the 10 ECF filters, seed schedules,
 #    EC_Zone/EC_Address bound
-# 3. synthetic_buildings.py -> kit/prep_buildings.py -> kit/shell_from_footprint.cs (2 buildings, one at 45 degrees)
+# 3. synthetic_buildings.py -> kit/prep_buildings.py -> kit/shell_from_footprint.cs (3 buildings: one at 45 degrees, one L-shaped
+#    polygon whose roof must meet the walls at the eave, checked by smoke/roof_check.cs)
 # 4. kit/key_schedule_fill.cs: a 3-row CSV -> 3 key elements in EC Conflicts
 # 5. kit/plan_section.cs: the 45 degree building and the axis-aligned one; right_u and up_w must be > 0.9, view_dir_z > 0.5
 # 6. warnings list, save. Fails (exit 1) on the first red step. Every exec uses --timeout 300 --dismiss-stale-dialogs.
@@ -68,9 +69,14 @@ need "'EC_Zone' in r['params_bound'] and 'EC_Address' in r['params_bound']"
 
 step "3 shells from footprints"
 "$PY" "$HERE/smoke/synthetic_buildings.py" "$OUT/in.json"
-"$PY" "$EC/kit/prep_buildings.py" "$OUT/in.json" "$OUT/rows.json"
+# polygon rows need shapely: use the python if it has it, else uv
+if "$PY" -c "import shapely" 2>/dev/null; then "$PY" "$EC/kit/prep_buildings.py" "$OUT/in.json" "$OUT/rows.json"
+else uv run --no-project --with shapely python "$EC/kit/prep_buildings.py" "$OUT/in.json" "$OUT/rows.json"; fi
 rev "$EC/kit/shell_from_footprint.cs" "{\"input\":\"$OUT/rows.json\"}"
-need "r['made'] == 2 and not r['fails'] and all(abs(b['ridgeErr']) < 0.05 for b in r['res'])"
+need "r['made'] == 3 and not r['fails'] and all(abs(b['ridgeErr']) < 0.05 for b in r['res'] if b['id'] != 'T3')"
+# T3 (L shape): the roof must meet the walls at the eave: no gap, and it slopes (the old polygon path left a flat slab at ridge height)
+rev "$HERE/smoke/roof_check.cs" '{"bid":"T3","ground":100,"eave":9,"ridge":15}'
+need "r['gap'] <= 0.05 and r['roofMinRel'] <= 0.5 and r['roofMaxRel'] <= 6.05 and r['sloped']"
 
 step "4 key schedule fill"
 printf 'Key Name,ECK_Topic,ECK_Choice,ECK_Status\nC01,Roof pitch,6 in 12,Assumed\nC02,"Plate height, ft",9.0,Measured\nC03,Party wall position,Midpoint,Inferred\n' > "$OUT/conflicts.csv"

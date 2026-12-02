@@ -174,3 +174,12 @@ def test_no_project_data_in_new_files():
     for n in ("shell_from_footprint.cs", "key_schedule_fill.cs", "prep_buildings.py"):
         s = read(n)
         assert not re.search(r"[A-Za-z]:[\/]", s) and "/Users/" not in s, n
+
+
+def test_shell_polygon_without_a_sloped_edge_never_floats_a_flat_roof():
+    # regression: a polygon whose edges were all shorter than long_edge got no slope edge, and the ridge lift then raised
+    # the flat slab to ridge height, above the walls. Slope edges are decided before the walls, all-edges fallback, flat never lifted.
+    s = read("shell_from_footprint.cs")
+    assert "slopeEdge" in s and "every edge slopes" in s
+    assert "if (!anySlope) kind = \"flat\"" in s
+    assert s.index("slopeEdge[i] =") < s.index("double topAbs")
