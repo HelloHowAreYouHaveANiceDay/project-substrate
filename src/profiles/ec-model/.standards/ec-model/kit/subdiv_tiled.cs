@@ -49,7 +49,7 @@ var tiles = new List<List<int>>(); var cur = new List<int>(); int curV = 0;
 for (int idx = 0; idx < subs.Count; idx++) {
     if (idx < from || idx > to || done.Contains("sd" + idx)) continue;
     int v = Verts(subs[idx]);
-    if (v > cap) { oversize++; log.Add("#" + idx + " oversize " + v + " > " + cap + " vertices: skipped"); continue; }
+    if (v > cap) { oversize++; fail++; log.Add("#" + idx + " failed: oversize " + v + " > " + cap + " vertices, run kit/prep_polygons.py first"); continue; }
     if (curV + v > cap && cur.Count > 0) { tiles.Add(cur); cur = new List<int>(); curV = 0; }
     cur.Add(idx); curV += v;
 }
