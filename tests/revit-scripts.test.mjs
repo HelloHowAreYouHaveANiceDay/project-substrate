@@ -227,3 +227,41 @@ test('SB-P2: firm-name edit lives in sheet/set_firm.cs (--no-transaction), not f
 test('SB-P3: fill_sheet.cs writes the disclaimer field', () => {
   assert.match(read(path.join(EC, 'sheet/fill_sheet.cs')), /disclaimer_sources/);
 });
+
+// P2 (SB-P4, SB-P5, SB-P6, SB-P9): string tests, since the scripts cannot run without Revit.
+const codeOf = (s) => s.split('\n').filter((l) => !l.trim().startsWith('//')).join('\n');
+
+test('shell_from_footprint.cs dry run reads areas before the rollback and guards the catch (SB-P4)', () => {
+  const code = codeOf(read(path.join(EC, 'kit/shell_from_footprint.cs')));
+  const i = code.indexOf('if (dry) sp.RollBack()');
+  assert.ok(i > 0, 'sub-transaction rollback present');
+  const after = code.slice(i).split('\n').slice(1).join('\n').split('if (dry) tx.RollBack')[0];
+  assert.doesNotMatch(after, /\.Area\b/, 'no .Area read after the rollback line');
+  assert.match(code, /catch \(Exception ex\) \{ if \(sp\.GetStatus\(\) == TransactionStatus\.Started\) sp\.RollBack\(\)/);
+});
+
+test('shell_from_footprint.cs places rooms in the target phase through plan topology, never ROOM_PHASE .Set (SB-P5)', () => {
+  const code = codeOf(read(path.join(EC, 'kit/shell_from_footprint.cs')));
+  assert.match(code, /get_PlanTopology\(lvl, phase\)/);
+  assert.match(code, /NewRoom\(phase\)/);
+  assert.match(code, /NewRoom\(rm, circ\)/);
+  assert.doesNotMatch(code, /rph\.Set\(/);
+  assert.doesNotMatch(code, /NewRoom\(lvl,/);
+  assert.match(code, /throw new InvalidOperationException\("room " \+ k \+ " is in phase/);
+});
+
+test('key_schedule_fill.cs uses the positional ~tmp rename method (SB-P6)', () => {
+  const s = read(path.join(EC, 'kit/key_schedule_fill.cs'));
+  assert.match(s, /"~tmp" \+ i/);
+  assert.match(s, /InsertRow\(1\)/);
+  assert.doesNotMatch(s, /\bpool\b/, 'the old pool hand-out is gone');
+});
+
+test('qa_counts.cs emits the five survival counts and fails on a drop (SB-P9)', () => {
+  const s = read(path.join(EC, 'kit/qa_counts.cs'));
+  for (const k of ['toposolids', 'subdivisions', 'rooms', 'roofs', 'sheets']) assert.match(s, new RegExp(`\\["${k}"\\]`));
+  assert.match(s, /expect/);
+  assert.match(s, /drops/);
+  assert.match(read(path.join(EC, 'qa/MODEL.md')), /No bulk SketchPlane deletes/);
+  assert.match(read(path.join(EC, 'kit/subdiv_tiled.cs')), /Never delete SketchPlanes in bulk/);
+});
