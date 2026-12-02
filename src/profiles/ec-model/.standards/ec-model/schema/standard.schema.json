@@ -47,6 +47,64 @@
         }
       }
     },
+    "preflight": {
+      "type": "object",
+      "description": "Machine-checked preconditions, run by kit/preflight.py (prints {ok, missing}). A plan says 'run preflight.py, ok:true' and never hand-checks flags.",
+      "properties": {
+        "min_versions": {
+          "type": "object",
+          "description": "{\"bim\": \"0.40.4\", \"<driver name>\": \"x.y.z\"}, from `bim --version`.",
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "verb_args": {
+          "type": "array",
+          "description": "Args a verb must list in its JSON `--help`, e.g. {verb: \"revit export\", arg: \"order\"} (a leading -- is ignored).",
+          "items": {
+            "type": "object",
+            "required": [
+              "verb",
+              "arg"
+            ],
+            "properties": {
+              "verb": {
+                "type": "string"
+              },
+              "arg": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "kit_files": {
+          "type": "array",
+          "description": "Files that must exist, relative to the .standards/ec-model directory.",
+          "items": {
+            "type": "string"
+          }
+        },
+        "forbidden": {
+          "type": "array",
+          "description": "Strings that must not appear in a file, e.g. a retired API name.",
+          "items": {
+            "type": "object",
+            "required": [
+              "file",
+              "string"
+            ],
+            "properties": {
+              "file": {
+                "type": "string"
+              },
+              "string": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    },
     "layout": {
       "type": "string",
       "minLength": 1,

@@ -11,6 +11,7 @@ checklist, templates, agent fragments and the pinned exec runner.
 - PEP 723 inline metadata (`# /// script`: `requires-python`, `dependencies`) on every kit script that imports a third-party
   module (`check_export.py`, `contact.py`, `render_pdf.py`, `prep_polygons.py`, ec-model `prep_buildings.py`), so
   `uv run <script>` needs no `--with` flags.
+- `revit/check.cs` returns the report object itself instead of a JSON string, so `bim revit exec` output shows the report (E1, SB-E7).
 
 ## 1.2.1
 

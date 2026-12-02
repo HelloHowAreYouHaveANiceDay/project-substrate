@@ -245,4 +245,4 @@ Dictionary<string, object> Check() {
 
 var report = Check();
 report["sheets"] = Scope().Select(x => Snap(x.sheet, x.tbs)).ToList();
-return JsonSerializer.Serialize(report);
+return report;   // the object itself: exec serializes it into result, a pre-serialized string only showed up as _usage when piped
