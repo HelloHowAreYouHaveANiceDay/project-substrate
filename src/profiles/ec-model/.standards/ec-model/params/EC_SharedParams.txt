@@ -7,6 +7,8 @@ GROUP	1	EC
 GROUP	2	EC product data
 *PARAM	GUID	NAME	DATATYPE	DATACATEGORY	GROUP	VISIBLE	DESCRIPTION	USERMODIFIABLE	HIDEWHENNOVALUE
 PARAM	200b800a-a0dc-52f4-b694-091ed52db668	EC_BuildingId	TEXT		1	1	Stable building id (project-defined)	1	0
+PARAM	d805d842-968e-5e18-a7f4-248505cf16a4	EC_Zone	TEXT		1	1	Zoning or study zone code	1	0
+PARAM	101481d9-f6e2-58dd-b2a3-c84f081c84dc	EC_Address	TEXT		1	1	Street address of the element's building	1	0
 PARAM	173ce0cd-47b8-5622-bc72-97a65371869f	EC_BuildingType	TEXT		1	1	Building type code	1	0
 PARAM	f55a26d9-6c99-5b6c-b6c6-5791f69850f3	EC_UnitNumber	TEXT		1	1	Unit number or label	1	0
 PARAM	1fa33f94-1659-5e8d-bb96-efad52961917	EC_UnitType	TEXT		1	1	Unit type code	1	0

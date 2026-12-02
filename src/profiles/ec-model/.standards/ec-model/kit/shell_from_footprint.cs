@@ -18,6 +18,9 @@
 //   non-convex outlines, so check the log. A building whose level "<level_prefix><id>" exists is skipped (rerun-safe).
 // Rooms: created in the project's last phase, then ROOM_PHASE is set to the target phase and read back; any room that stays in
 //   another phase is listed under conflicts (the parameter is read-only on some builds).
+// Live check (Revit 2026.4, template 1.1.0): ROOM_PHASE is read-only, a new room takes the project's LAST phase (Proposed in the
+//   ec-model template), so expect one conflicts line per room until a plan view in the target phase is the active view. The
+//   script opens one outer Transaction itself (exec skips its automatic one for such a script) and one SubTransaction per building.
 // The roof is lifted until its top equals ground + ridge (the ridge error is reported); roof thickness is read from the type.
 using System.IO;
 using System.Text.Json;
@@ -46,7 +49,7 @@ RoofType HipType() {
     string n = D("hip_roof_type", "EC-Roof hip");
     var h = Find<RoofType>(n);
     if (h != null) return h;
-    using (var t = new Transaction(doc, "hip roof type")) { t.Start(); h = (RoofType)rtGable.Duplicate(n); t.Commit(); }
+    h = (RoofType)rtGable.Duplicate(n);   // runs inside the building's SubTransaction, so it rolls back with it
     return h;
 }
 void SetS(Element e, string n, string v) { var p = e.LookupParameter(n); if (p != null && !p.IsReadOnly && p.StorageType == StorageType.String && v != null) p.Set(v); }
@@ -65,6 +68,10 @@ List<XYZ> Pts(JsonElement arr, double z) => arr.EnumerateArray().Select(a => P(a
 double Len(XYZ a, XYZ b) => Math.Sqrt((a.X - b.X) * (a.X - b.X) + (a.Y - b.Y) * (a.Y - b.Y));
 
 var res = new List<object>(); var fails = new List<string>(); var conflicts = new List<string>(); var skipped = new List<string>(); int made = 0;
+// exec skips its automatic transaction for a script that opens one itself, and a SubTransaction needs an open Transaction:
+// one outer Transaction here, one SubTransaction per building inside it (a dry run rolls the outer one back too)
+using (var tx = new Transaction(doc, "shell_from_footprint")) {
+tx.Start();
 foreach (var b in rows.EnumerateArray()) {
     string id = b.GetProperty("id").GetString();
     if (want.Count > 0 && !want.Contains(id)) continue;
@@ -145,5 +152,7 @@ foreach (var b in rows.EnumerateArray()) {
             res.Add(new { id, ridgeErr = Math.Round(ridgeErr, 3), n = created.Count, rooms = rooms.Count, area = rooms.Select(r => Math.Round(r.Area, 0)).ToList() });
         } catch (Exception ex) { sp.RollBack(); fails.Add(id + ": " + ex.Message.Split('\n')[0]); }
     }
+}
+if (dry) tx.RollBack(); else tx.Commit();
 }
 return new { ok = fails.Count == 0, dry, made, fails, conflicts, skipped, res };

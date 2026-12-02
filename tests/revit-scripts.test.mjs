@@ -14,7 +14,7 @@ const EC = path.join(REPO, 'src/profiles/ec-model/.standards/ec-model');
 const read = (p) => fs.readFileSync(p, 'utf8').replace(/\r\n/g, '\n');
 
 const CORE_SCRIPTS = ['probe.cs', 'check.cs', 'apply.cs'];
-const KIT_SCRIPTS = ['subdiv_tiled.cs', 'copy_proto.cs', 'shell_from_footprint.cs', 'key_schedule_fill.cs'];
+const KIT_SCRIPTS = ['subdiv_tiled.cs', 'copy_proto.cs', 'shell_from_footprint.cs', 'key_schedule_fill.cs', 'plan_section.cs'];
 const EC_SCRIPTS = ['sheetset.cs', 'paramcheck.cs', ...KIT_SCRIPTS];
 
 function walk(dir) {
