@@ -76,7 +76,7 @@ function devKit(names) {
 
 - Unreleased working copy.
 `);
-    const r = spawnSync(process.execPath, [standardsFile('scripts', 'release.mjs'), n, '0.0.0', '--kit-root', tmp], { encoding: 'utf8' });
+    const r = spawnSync(process.execPath, [path.join(REPO, 'scripts', 'release.mjs'), n, '0.0.0', '--kit-root', tmp], { encoding: 'utf8' });
     if (r.status !== 0) fail(`could not snapshot the ${n} working copy:
 ${r.stdout}${r.stderr}`);
   }

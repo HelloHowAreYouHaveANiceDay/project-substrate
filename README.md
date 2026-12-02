@@ -4,9 +4,10 @@ Agentic project substrate for [bim-cli](https://github.com/HelloHowAreYouHaveANi
 standards-format kit that gives every agent-run, bim-cli powered project the same skeleton, checks and
 agent rules. Public, Apache-2.0.
 
-**Status:** `project-core@1.0.0` is released. The `ec-model` overlay scaffold is in but not released yet: `new`
-snapshots the working copy as `ec-model@0.0.0`. `design-project@0.1.0` is released (thin: schema, templates, checklist, agent rules; no stamp scripts). The `.rte` and
-skills land in later slices.
+**Status:** `project-core@1.1.0`, `ec-model@1.0.0` (with `revit/EC-Template-2026.rte`, built from a `<None>` project, no
+Autodesk template content) and `design-project@0.1.0` are released. `scripts/smoke-ec-model.sh` runs the end-to-end smoke
+(`substrate.mjs new`, sheets, export, checks) on a real Revit. `scripts/release.mjs` is the standards release script plus
+binary-file support (the `.rte`); `scripts/scrub-rte.mjs` removes host paths Revit writes into a saved `.rte`.
 
 ## What is here
 
@@ -25,7 +26,7 @@ Profiles:
 - `project-core`: skeleton, reference-folder tools, export checks (`check_export.py`), kit scripts
   (`run.py`, `contact.py`, `render_pdf.py`), templates, QA checklist, schemas, agent fragments.
 
-- `ec-model` (overlay, working copy only): sheet layouts (`layout-ansi-b.json` 11x17 default, `layout-arch-d.json`)
+- `ec-model` (overlay, released): sheet layouts (`layout-ansi-b.json` 11x17 default, `layout-arch-d.json`)
   and the title-block scripts (`titleblock.cs`, `project_template.cs`, `new_project.cs`, `fill_sheet.cs`, `build.sh`),
   `firm.json` (placeholder firm fields), `schema/` (standard and layout), `export/check_standard.py`, `params/` (the
   `EC_*` shared parameters and category bindings), templates (MODEL-PLAN, SITE-VISIT, PRA), `qa/MODEL.md`, reference

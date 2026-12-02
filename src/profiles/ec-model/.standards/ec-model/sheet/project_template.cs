@@ -9,8 +9,9 @@
 //   bim revit exec --instance <id> --file project_template.cs \
 //       --args-json '{"layout":"<layout.json>","out":"<out dir>","load":true}'
 //
-// Author mode: the base template (args.base, else the Revit install's default.rte for "year") is stripped of sheets
-// and views, purged, then (AFTER the purge, or the purge deletes it again) the title block family and the text types
+// Author mode: the base is a `<None>` project (app.NewProjectDocument, no template file, so nothing from an Autodesk
+// template is redistributed: SUBSTRATE P2) saved as a .rte. args.base="<some.rte>" starts from a template file instead
+// (never for a release build). The base is stripped of sheets and views, purged, then (AFTER the purge, or the purge deletes it again) the title block family and the text types
 // from layout.styles are loaded. Load mode does the last step on the active document only.
 // Text types are named <layout.text_prefix><style> (default "ec-").
 using System.IO;
@@ -26,11 +27,9 @@ string prefix = L.TryGetProperty("text_prefix", out var tp) ? tp.GetString() : "
 string tbRfa = Path.Combine(outDir, family + ".rfa");
 string outRte = Path.Combine(outDir, family + ".rte");
 string year = A("year") == "" ? "2026" : A("year");
-string baseRte = A("base") != ""
-    ? A("base")
-    : Path.Combine(Environment.GetEnvironmentVariable("ProgramData") ?? "", "Autodesk", "RVT " + year, "Templates", "English-Imperial", "default.rte");
+string baseRte = A("base");   // "" = the <None> base: no Autodesk template file is used (SUBSTRATE P2)
 if (!File.Exists(tbRfa)) return new { ok = false, stage = "titleblock-missing", tbRfa };
-if (!load && !File.Exists(baseRte)) return new { ok = false, stage = "base", baseRte };
+if (!load && baseRte != "" && !File.Exists(baseRte)) return new { ok = false, stage = "base", baseRte };
 Func<double, double> FT = i => i / 12.0;
 
 // Load the family and create or refresh one text type per layout style, in document d. Call inside a transaction.
@@ -68,7 +67,7 @@ string tbLoaded = null;
 int sheetsDeleted = 0, viewsDeleted = 0, purged = 0;
 var styles = new List<string>();
 try {
-    t = app.NewProjectTemplateDocument(baseRte);
+    t = baseRte == "" ? app.NewProjectDocument(UnitSystem.Imperial) : app.NewProjectTemplateDocument(baseRte);
     using (var tx = new Transaction(t, "Strip to the sheet template")) {
         tx.Start();
         foreach (var s in new FilteredElementCollector(t).OfClass(typeof(ViewSheet)).ToElementIds().ToList()) {
@@ -106,5 +105,5 @@ try {
 }
 if (err != null) return new { ok = false, stage = "author", error = err };
 if (tbLoaded == null) return new { ok = false, stage = "titleblock-not-loaded", template = outRte };
-return new { ok = true, mode = "author", template = outRte, titleBlock = tbLoaded, styles, sheetsDeleted, viewsDeleted, purged,
+return new { ok = true, mode = "author", baseUsed = baseRte == "" ? "<None>" : baseRte, template = outRte, titleBlock = tbLoaded, styles, sheetsDeleted, viewsDeleted, purged,
              sizeKB = new FileInfo(outRte).Length / 1024 };

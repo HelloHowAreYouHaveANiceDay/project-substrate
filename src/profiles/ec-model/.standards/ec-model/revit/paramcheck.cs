@@ -3,7 +3,7 @@
 //   bim revit exec --instance <id> --no-transaction --file .standards/ec-model/revit/paramcheck.cs \
 //     --args-json '{"bindings":"<.standards/ec-model/params/bindings.json>","max_rows":15}'
 //
-// Walks the categories that params/bindings.json binds (OST_Subdivision included: toposolid sub-divisions are the usual
+// Walks the categories that params/bindings.json binds EC_Source to (OST_Subdivision included: toposolid sub-divisions are the usual
 // miss, so they are checked as Toposolid elements that have a host). A category name that does not resolve to a
 // BuiltInCategory is listed under unresolved, never skipped silently. Without args.bindings a fixed set is used.
 // Top-level elements only: nested family instances ride on their super component. Reply:
@@ -17,7 +17,9 @@ int maxRows = int.TryParse(A("max_rows"), out var mr) ? mr : 15;
 var names = new List<string> { "OST_Walls", "OST_Floors", "OST_Roofs", "OST_GenericModel", "OST_Topography", "OST_Subdivision", "OST_Rooms" };
 if (A("bindings") != "") {
     var b = JsonDocument.Parse(File.ReadAllText(A("bindings"))).RootElement;
-    names = b.GetProperty("parameters").EnumerateArray().SelectMany(p => p.GetProperty("categories").EnumerateArray().Select(c => c.GetString())).Distinct().ToList();
+    // only the categories EC_Source is bound to: sheets and Project Information carry other EC_* parameters, not EC_Source
+    names = b.GetProperty("parameters").EnumerateArray().Where(p => p.GetProperty("name").GetString() == "EC_Source")
+        .SelectMany(p => p.GetProperty("categories").EnumerateArray().Select(c => c.GetString())).Distinct().ToList();
 }
 var cats = new List<BuiltInCategory>(); var unresolved = new List<string>();
 foreach (var n in names) {

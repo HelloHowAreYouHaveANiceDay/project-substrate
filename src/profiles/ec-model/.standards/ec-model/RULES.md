@@ -14,3 +14,10 @@ An ec-model project is an existing-conditions Revit model built from public reco
 - **E10 internal-only imagery** never appears on an issued sheet (PC3).
 
 Requires `project-core@^1` (`check.json` `requires`). Run by hand: `uv run --no-project python .standards/ec-model/export/check_standard.py model/standards/standard.json [--final]`.
+
+## Template (`revit/EC-Template-2026.rte`)
+
+- **Base: `<None>`.** The template is built from a Revit project created without a template file (`app.NewProjectDocument(UnitSystem.Imperial)`), stripped, purged and saved as `.rte`. No Autodesk template content (families, view templates, styles) is in it; only Revit's built-in defaults (SUBSTRATE P2). It has the Existing and New Construction phases renamed to Existing, Remodel, Proposed, the title block family and `ec-*` text types from the layout, the `EC_*` and `ECK_*` bindings, 12 `EC-*` view templates, the `EC Conflicts` and `EC Sources` key schedules, "Schedule Default" at 3/32 in, and one seed legend (`EC Legend`).
+- **Build:** `sheet/build.sh` (title block, base, `revit/template.cs`), then the two UI steps the API cannot do (`revit/phases_ui.py`: phases, seed legend), then save as `.rte`, then `node scripts/scrub-rte.mjs` (Revit writes the save path and a temp path into the file; the privacy gate fails on them).
+- **Use:** `new_project.cs` creates the project from the `.rte` (`app.NewProjectDocument(<rte>)`).
+

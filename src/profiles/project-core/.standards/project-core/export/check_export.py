@@ -105,6 +105,37 @@ def check_raster(per_page, want, waived_pages=()):
     return {"check": "raster_images", "ok": not bad, "per_page": per_page, "bad_pages": bad}
 
 
+def merge(base, over):
+    """Objects merge key by key; scalars and lists replace; a key 'name+' appends to list 'name'."""
+    out = dict(base)
+    for k, v in over.items():
+        if k.endswith("+") and isinstance(v, list):
+            key = k[:-1]
+            out[key] = list(out.get(key, [])) + [x for x in v if x not in out.get(key, [])]
+        elif isinstance(v, dict) and isinstance(out.get(k), dict):
+            out[k] = merge(out[k], v)
+        else:
+            out[k] = v
+    return out
+
+
+def load_spec(path, seen=()):
+    """standard.json with its `extends` chain resolved (firm < client < project): the export settings usually live in
+    the firm file the project extends, so reading the project file alone has no `export` section."""
+    path = os.path.abspath(path)
+    if path in seen:
+        raise SystemExit("standard extends cycle: " + " -> ".join(list(seen) + [path]))
+    with open(path, encoding="utf-8") as f:
+        spec = json.load(f)
+    parents = spec.pop("extends", None)
+    if parents is None:
+        return spec
+    merged = {}
+    for p in [parents] if isinstance(parents, str) else parents:
+        merged = merge(merged, load_spec(p if os.path.isabs(p) else os.path.join(os.path.dirname(path), p), (*seen, path)))
+    return merge(merged, spec)
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("--spec", required=True)
@@ -116,14 +147,17 @@ def main(argv=None):
     ap.add_argument("--absent", action="append", default=[])
     ap.add_argument("--present", action="append", default=[])
     a = ap.parse_args(argv)
-    with open(a.spec, encoding="utf-8") as f:
-        spec = json.load(f)
+    spec = load_spec(a.spec)
     ex = spec["export"]
+    # media box: export.media_box_pt, else the size the layout names (sheet.sizes[<layout>].media_box_pt; the ec-model firm file keeps it there)
+    box = ex.get("media_box_pt") or (((spec.get("sheet") or {}).get("sizes") or {}).get(spec.get("layout")) or {}).get("media_box_pt")
+    if not box:
+        raise SystemExit("the standard has no export.media_box_pt and no sheet.sizes[<layout>].media_box_pt")
     checks = []
     rd = PdfReader(a.pdf)
     boxes = [[float(v) for v in p.mediabox] for p in rd.pages]
     sizes = [[round(b[2] - b[0], 3), round(b[3] - b[1], 3)] for b in boxes]
-    checks.append(check_media_box(sizes, ex["media_box_pt"], ex["media_box_tol_pt"]))
+    checks.append(check_media_box(sizes, box, ex["media_box_tol_pt"]))
     per = [images(p, set()) for p in rd.pages]
     waived = set()
     if ex.get("raster_waivers"):

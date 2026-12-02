@@ -1,5 +1,5 @@
 // apply.cs -- APPLY the standard to the active model: one transaction, idempotent, refusals named. Generalised from the
-// proj-1501 gate (a15c864): the frame is the layout's title block family, not a stock-geometry frame.
+// project gate (a15c864): the frame is the layout's title block family, not a stock-geometry frame.
 //
 //   bim revit exec --instance <id> --file .standards/project-core/revit/apply.cs --args-json '{"spec":"<project>/model/standards/standard.json"}'
 //   dry run:  add --rollback and "dry": true (the report file is not written)
