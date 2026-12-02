@@ -200,10 +200,15 @@
       "row": "note",
       "style": "note",
       "dy": 0.25,
-      "text": "EXISTING CONDITIONS MODEL. NOT A SURVEY. Built from public records, lidar and drawings as retrieved; every element carries a source and a confidence. Verify in the field before use."
+      "text": "EXISTING CONDITIONS MODEL. NOT A SURVEY."
     }
   ],
   "fields": {
+    "disclaimer": {
+      "row": "note",
+      "style": "note",
+      "dy": 0.35
+    },
     "project": {
       "row": "project",
       "style": "value",

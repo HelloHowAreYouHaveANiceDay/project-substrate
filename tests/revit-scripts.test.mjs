@@ -204,3 +204,26 @@ test('paramcheck.cs walks only the categories EC_Source is bound to (sheets and 
   const s = read(path.join(EC, 'revit/paramcheck.cs'));
   assert.match(s, /GetString\(\) == "EC_Source"/);
 });
+
+// Patterson P1 (SB-P1, SB-P2): a TextNote has no Comments parameter in Revit 2026
+test('SB-P1: fill_sheet.cs does not use ALL_MODEL_INSTANCE_COMMENTS on text notes', () => {
+  const s = read(path.join(EC, 'sheet/fill_sheet.cs'));
+  assert.doesNotMatch(s, /ALL_MODEL_INSTANCE_COMMENTS/);
+  assert.match(s, /ec-fill/);
+});
+
+test('SB-P2: firm-name edit lives in sheet/set_firm.cs (--no-transaction), not fill_sheet.cs', () => {
+  const s = read(path.join(EC, 'sheet/fill_sheet.cs'));
+  assert.doesNotMatch(s, /EditFamily\(/);
+  assert.match(s, /set_firm\.cs/);
+  const f = path.join(EC, 'sheet/set_firm.cs');
+  assert.ok(fs.existsSync(f), 'set_firm.cs exists');
+  const sf = read(f);
+  assert.match(sf, /--no-transaction/);
+  assert.match(sf, /EditFamily/);
+  assert.match(sf, /FIRM NAME/);
+});
+
+test('SB-P3: fill_sheet.cs writes the disclaimer field', () => {
+  assert.match(read(path.join(EC, 'sheet/fill_sheet.cs')), /disclaimer_sources/);
+});

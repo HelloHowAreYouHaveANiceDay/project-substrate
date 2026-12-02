@@ -26,7 +26,7 @@ Written after the research synthesis and before any geometry. The BRIEF wins ove
 <existing, demolished, remodel phases and how they map to `EC_RemodelPhase`>
 
 ## Sheet set
-<sheet numbers and names in issue order (`sheet.set`), with planned sheets marked; no `:` in sheet names, Revit rejects it>
+<sheet numbers and names in issue order (`sheet.set`), with planned sheets marked; no `:` in sheet names, Revit rejects it. Set the firm name once with `sheet/set_firm.cs --no-transaction`, and `sheet.disclaimer_sources` in standard.json (default "public records, lidar and aerial imagery"; say "drawings" only if the reference has some). Export with `bim revit export --out <dir>` (not `--output`); a sheet outside a set needs `--sheets` plus `--order`>
 
 ## Slices
 <numbered build slices, each with its inputs, output and check>

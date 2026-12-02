@@ -170,7 +170,7 @@ def test_bindings_include_subdivision_and_list_the_refusals():
 
 # ---------- sheet scripts (TP-1, TP-2, TP-4): source checks, no Revit ----------
 
-SHEET = ["titleblock.cs", "project_template.cs", "new_project.cs", "fill_sheet.cs", "build.sh"]
+SHEET = ["titleblock.cs", "project_template.cs", "new_project.cs", "fill_sheet.cs", "set_firm.cs", "build.sh"]
 
 
 def test_sheet_scripts_have_no_host_paths():
