@@ -17,7 +17,7 @@
   "os": "windows",
   "host": "DESKTOP-E3QEBQB",
   "signer": "hermes@win1",
-  "created": "2026-12-02T21:09:20Z",
+  "created": "2026-12-02T21:10:58Z",
   "outcome": "pass",
   "reason": null,
   "suites": [
@@ -32,22 +32,22 @@
       "id": "privacy",
       "required": true,
       "status": "passed",
-      "duration_s": 0.6,
+      "duration_s": 0.5,
       "log_sha256": "48ebcf9b738797a4f948de340160f5e6f73a7d3bf8b02fefbf7f9925a90bc907"
     },
     {
       "id": "node-tests",
       "required": true,
       "status": "passed",
-      "duration_s": 6.9,
-      "log_sha256": "6d59b546618193c74cd7b55b79aaabf7496c54a9b8d72019e9a49ba0fd0c4bbd"
+      "duration_s": 6.7,
+      "log_sha256": "3c5e8e587b215f943cb593c1145009f40c81e22f8a6a1af84e5e6a099712f698"
     },
     {
       "id": "py-tests",
       "required": true,
       "status": "passed",
-      "duration_s": 67.8,
-      "log_sha256": "dac39ee08dc95e173349ba98e0c352ecde5046ffb8c34d7f542cae09f5a8ec4a"
+      "duration_s": 69.3,
+      "log_sha256": "5c18445dfdfcc0082361b506f30239ed1d92bc68c978e1013e4fd0aa53900683"
     },
     {
       "id": "secret-scan",
