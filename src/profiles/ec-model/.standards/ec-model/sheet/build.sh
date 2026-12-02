@@ -52,6 +52,13 @@ run_exec() { bim revit exec --instance "$INSTANCE" --timeout 300 --dismiss-stale
 
 run_exec --allow-no-doc --no-transaction --file "$HERE/titleblock.cs" --args-json "$ARGS"
 run_exec --allow-no-doc --no-transaction --file "$HERE/project_template.cs" --args-json "$ARGS"
+EC="$(cd "$HERE/.." && { pwd -W 2>/dev/null || pwd; })"
+run_exec --allow-no-doc --no-transaction --file "$EC/revit/template.cs" \
+  --args-json "{\"rte\":\"$OUT/$FAMILY.rte\",\"bindings\":\"$EC/params/bindings.json\",\"params\":\"$EC/params/EC_SharedParams.txt\"}"
+echo "build.sh: phases and the seed legend are UI steps (the API cannot create them). Open $OUT/$FAMILY.rte in the instance, then:"
+echo "  exec: uiApp.PostCommand(RevitCommandId.LookupPostableCommandId(PostableCommand.Phases));  then  python $EC/revit/phases_ui.py <pid>"
+echo "  exec: ...PostableCommand.Legend;  then  python $EC/revit/phases_ui.py <pid> --legend \"EC Legend\"   (needs: uv run --with pywinauto)"
+echo "  save the document as EC-Template-<year>.rte (exec doc.SaveAs)."
 rm -f "$OUT"/*.0[0-9][0-9][0-9].rfa "$OUT"/*.0[0-9][0-9][0-9].rte
 
 if [ "$TEST" = 1 ]; then

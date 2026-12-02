@@ -177,7 +177,7 @@ def test_sheet_scripts_have_no_host_paths():
     for f in SHEET:
         text = read("sheet", f)
         assert not re.search(r"\b[A-Za-z]:[\\/]", text), f
-        assert "ProgramData" in text or f in ("new_project.cs", "fill_sheet.cs", "build.sh"), f
+        assert ("ProgramData" in text) == (f == "titleblock.cs"), f   # project_template.cs starts from <None>: no stock template path
 
 
 def test_build_sh_is_relative_and_uses_the_pinned_new_verbs():

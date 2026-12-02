@@ -3,7 +3,7 @@
 The generic layer of an agentic, bim-cli powered project: skeleton, reference-folder tools, export checks, QA
 checklist, templates, agent fragments and the pinned exec runner.
 
-## Unreleased (1.1.0 at X5)
+## 1.1.0
 
 - `revit/probe.cs`, `revit/check.cs`, `revit/apply.cs`: the title-block gate, generalised. The frame and the reserved strip come
   from the layout json (no stock geometry); `title_block.replaces` is a list; `origin_offsets_ft` is per layout; a `sheet.set`
