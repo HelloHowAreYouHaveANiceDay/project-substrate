@@ -10,6 +10,7 @@ prototype copy), the lidar footprint kit, QA checklists and templates. Requires 
 - `templates/MODEL-PLAN.md`: an `Openings` section with `front:` / `rear:` sequence strings (`|` = party wall) as data, head = sill + family height, a "compare with source elevation" step for M6 and M9, and a preflight-only precondition (TP-E1, TP-E2).
 - `kit/openings_from_module.cs`: places doors and windows on a building's front and rear walls from the sequence strings, split at party walls, with source/confidence/conflict tags, `dry:true`, and per-type counts and `noHost` in the result (SB-E1).
 - `params/bindings.json` + `EC_SharedParams.txt`: `EC_PermitNo`, `EC_PermitRecord`, `EC_PlanType`, `EC_PermitConf`, `EC_TypeConf` (text, same categories as `EC_BuildingId`) (SB-E4).
+- `kit/lidar/lidar_products.py`: `buildings.csv` gains `rect_fill` (outline area / minimum rotated rectangle; under about 0.8 = L, Z or T plan) and `ridge_offset_ft` (signed ridge offset from the long-axis centre line; positive = left of the axis at its azimuth in [0,180)). New `overview.png`: roof-height map with the parcel, footprints labelled by `buildings.csv` id, and tree tops (SB-E6).
 
 ## 1.1.2
 

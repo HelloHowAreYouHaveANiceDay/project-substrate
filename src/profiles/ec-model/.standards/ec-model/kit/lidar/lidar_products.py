@@ -28,7 +28,12 @@ Outputs (in --out)
   dem.tif          ground DEM, GeoTIFF, --epsg, z in the tile vertical units
   contours.geojson contour lines, WGS84, `elev_ft` and `major` (every 5th interval)
   footprints.geojson  lidar roof outlines whose centroid is inside the parcel, WGS84, `id` matches buildings.csv
-  buildings.csv    one row per building: centroid, size, long-axis azimuth, eave/ridge/ground height (ft)
+  buildings.csv    one row per building: centroid, size, long-axis azimuth, eave/ridge/ground height (ft),
+                   `rect_fill` (outline area / area of its minimum rotated rectangle; 1.0 = a plain rectangle,
+                   below about 0.8 = an L, Z, T or other irregular plan) and `ridge_offset_ft` (signed distance of the
+                   ridge line from the centre line of the long axis; 0 = centred gable, a saltbox is several feet.
+                   Positive = ridge to the left of the long axis read at its azimuth in [0,180); empty when no ridge)
+  overview.png     roof-height map of the AOI with the parcel, each footprint labelled with its buildings.csv id, trees
   (both csv files carry `parcel_id`: with a FeatureCollection --parcel, the apn (else id, else index) of the feature
   containing the building/tree centroid; otherwise empty)
   trees.csv        tree tops at least --tree-min-ft tall inside the buffered parcel
@@ -302,6 +307,52 @@ def dims_orient(poly, ctx):
     return ctx.ft(max(e)), ctx.ft(min(e)), az
 
 
+def rect_fill(poly):
+    """Outline area over the area of its minimum rotated rectangle (0..1). An L or Z plan scores well under 0.8."""
+    a = poly.minimum_rotated_rectangle.area
+    return float(poly.area / a) if a > 0 else 1.0
+
+
+def ridge_offset_ft(poly, x, y, z, az_deg, ctx, bin_ft=0.5, tol_ft=0.15):
+    """Signed offset (ft) of the ridge line from the centre line of the outline's long axis.
+
+    Points (x, y, z in CRS units) are binned by their across-axis position; the ridge is the bin(s) with the highest
+    median height (within `tol_ft`); a two-slope roof uses the intersection of its slope lines instead. Positive = left of the long axis taken at azimuth `az_deg` in [0,180).
+    Returns None with too few points."""
+    if len(z) < 10:
+        return None
+    c = poly.minimum_rotated_rectangle.centroid
+    a = np.radians(az_deg)
+    nx_, ny_ = -np.cos(a), np.sin(a)  # left normal of the axis direction (sin a, cos a)
+    t = ctx.ft((x - c.x) * nx_ + (y - c.y) * ny_)
+    t = t - 0.5 * (np.percentile(t, 0.5) + np.percentile(t, 99.5))  # centre on the roof points: the mask is grid-quantised
+    hz = ctx.ft(z)
+    bins = np.floor(t / bin_ft).astype(int)
+    ub = np.unique(bins)
+    med = np.array([np.median(hz[bins == b]) for b in ub])
+    cnt = np.array([(bins == b).sum() for b in ub])
+    good = cnt >= max(3, 0.25 * np.median(cnt))  # skip sparse edge bins
+    if not good.any():
+        return None
+    tc = (ub + 0.5) * bin_ft
+    hi = med[good].max()
+    top = good & (med >= hi - tol_ft)
+    plateau = float(np.mean(tc[top]))
+    # Gable: fit a line to each roof slope (bins at least 0.5 ft below the top) and intersect them. This stays unbiased
+    # when the two slopes differ (a saltbox), where the "highest bin" estimate drifts toward the gentler slope.
+    pk = float(np.mean(tc[good & (med >= hi - 1e-9)]))
+    lo_m = good & (med <= hi - 0.5)
+    L, R = lo_m & (tc < pk), lo_m & (tc > pk)
+    if L.sum() >= 3 and R.sum() >= 3:
+        a1, b1 = np.polyfit(tc[L], med[L], 1)
+        a2, b2 = np.polyfit(tc[R], med[R], 1)
+        if a1 > 0.02 and a2 < -0.02:
+            t0 = (b2 - b1) / (a1 - a2)
+            if tc[good].min() <= t0 <= tc[good].max():
+                return float(t0)
+    return plateau
+
+
 def building_metrics(poly, d, dem, ctx):
     """Eave and ridge height (ft) above the median DEM in a ring around the footprint, from single-return points."""
     from shapely import contains_xy
@@ -327,10 +378,11 @@ def building_metrics(poly, d, dem, ctx):
         rid_az = float(np.degrees(np.arctan2(ax[0], ax[1])) % 180)
     else:
         rid_az = float("nan")
+    ro = ridge_offset_ft(poly, x, y, z, dims_orient(poly, ctx)[2], ctx)
     edge = poly.buffer(ctx.u(0.5)).difference(poly.buffer(-ctx.u(2.0)))
     ein = contains_xy(edge, x, y) if len(x) else np.array([], bool)
     eave = float(np.median(h[ein])) if ein.sum() >= 5 else float(np.percentile(h, 10))
-    return dict(npts=int(len(z)), ground=ctx.ft(ground), eave=eave, ridge=ridge, rid_az=rid_az)
+    return dict(npts=int(len(z)), ground=ctx.ft(ground), eave=eave, ridge=ridge, rid_az=rid_az, ridge_offset=ro)
 
 
 def trees_from(d, st, bmask, ctx, min_ft):
@@ -350,6 +402,31 @@ def trees_from(d, st, bmask, ctx, min_ft):
     return out
 
 
+def write_overview(path, st, ctx, polys, labels, trees, parcel):
+    """overview.png: roof-height map (ft above ground) of the AOI, parcel outline, labelled footprints, tree tops."""
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    fig, ax = plt.subplots(figsize=(9, 9 * ctx.ny / max(ctx.nx, 1) + 0.5))
+    h = np.where(st["cnt"] > 0, np.clip(st["hmax"], 0, 40), np.nan)
+    im = ax.imshow(h, extent=(ctx.minx, ctx.minx + ctx.nx * ctx.cell, ctx.miny, ctx.miny + ctx.ny * ctx.cell),
+                   cmap="viridis", interpolation="nearest")
+    fig.colorbar(im, ax=ax, shrink=0.6, label="height above ground (ft)")
+    for g in getattr(parcel, "geoms", [parcel]):
+        ax.plot(*g.exterior.xy, color="white", lw=1.5, ls="--")
+    for p, lab in zip(polys, labels):
+        ax.plot(*p.exterior.xy, color="red", lw=1.5)
+        ax.annotate(lab, (p.centroid.x, p.centroid.y), color="white", fontsize=9, ha="center", va="center",
+                    bbox=dict(boxstyle="round,pad=0.2", fc="red", ec="none", alpha=0.8))
+    if trees:
+        ax.scatter([t[0] for t in trees], [t[1] for t in trees], s=12, c="orange", marker="^", label="tree top")
+        ax.legend(loc="upper right")
+    ax.set_aspect("equal")
+    ax.set_title("lidar overview: footprints labelled with buildings.csv id")
+    fig.savefig(path, dpi=110, bbox_inches="tight")
+    plt.close(fig)
+
+
 def write_csv(path, rows, keys=None):
     keys = keys or (list(rows[0].keys()) if rows else [])
     with open(path, "w", newline="", encoding="utf-8") as f:
@@ -359,7 +436,7 @@ def write_csv(path, rows, keys=None):
 
 
 BUILDING_KEYS = ["id", "source", "external_id", "cx", "cy", "lon", "lat", "area_sf", "length_ft", "width_ft",
-                 "long_axis_az_deg", "ridge_az_deg", "eave_ft", "ridge_ft", "ground_elev_ft", "npts", "parcel_id"]
+                 "long_axis_az_deg", "ridge_az_deg", "eave_ft", "ridge_ft", "ground_elev_ft", "npts", "parcel_id", "rect_fill", "ridge_offset_ft"]
 
 
 def run(args):
@@ -409,7 +486,8 @@ def run(args):
                     ridge_az_deg=round(m["rid_az"], 0) if ok and m["rid_az"] == m["rid_az"] else "",
                     eave_ft=round(m["eave"], 1) if ok else "", ridge_ft=round(m["ridge"], 1) if ok else "",
                     ground_elev_ft=round(m["ground"], 1) if ok else "", npts=m["npts"] if ok else 0,
-                    parcel_id=parcel_id_of(p.centroid, parcels))
+                    parcel_id=parcel_id_of(p.centroid, parcels), rect_fill=round(rect_fill(p), 3),
+                    ridge_offset_ft=round(m["ridge_offset"], 1) if ok and m["ridge_offset"] is not None else "")
 
     rows, used_ext = [], set()
     for k, q in enumerate(kept):
@@ -444,6 +522,9 @@ def run(args):
                           parcel_id=parcel_id_of(Point(x, y), parcels)))
     write_csv(os.path.join(args.out, "trees.csv"), trows,
               ["id", "lon", "lat", "x", "y", "height_ft", "crown_sf", "in_parcel", "parcel_id"])
+
+    write_overview(os.path.join(args.out, "overview.png"), st, ctx, kept, [r["id"] for r in rows[:n_lidar]],
+                   [t for t in trees if aoi.contains(Point(t[0], t[1]))], parcel)
 
     summary = dict(tiles_used=used, tiles_found=len(files), epsg=args.epsg, buildings_lidar=n_lidar,
                    buildings_external_only=len(rows) - n_lidar, footprints=len(feats), trees=len(trows),
