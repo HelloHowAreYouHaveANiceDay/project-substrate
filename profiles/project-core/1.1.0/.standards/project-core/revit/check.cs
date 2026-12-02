@@ -1,5 +1,5 @@
 // check.cs -- READ-ONLY: the standard x the active model -> a drift report. Changes nothing. Generalised from the
-// proj-1501 gate (a15c864): the stock-geometry frame is retired, the frame and the strip come from the layout.json.
+// project gate (a15c864): the stock-geometry frame is retired, the frame and the strip come from the layout.json.
 //
 //   bim revit exec --instance <id> --no-transaction --file .standards/project-core/revit/check.cs \
 //       --args-json '{"spec":"<project>/model/standards/standard.json"}'      (optional: "final":true, "layout":"<path>", "rfa":"<path>")

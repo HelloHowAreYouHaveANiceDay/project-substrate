@@ -68,6 +68,36 @@ def test_check_export_end_to_end_on_a_generated_pdf(tmp_path):
     assert ce.main(["--spec", str(spec), "--pdf", str(pdf)]) == 1
 
 
+def test_check_export_resolves_the_extends_chain(tmp_path):
+    # The export settings live in the firm file a project's standard.json extends (found by the X5 smoke: KeyError 'export').
+    import pymupdf
+    pdf = tmp_path / "p.pdf"
+    doc = pymupdf.open()
+    doc.new_page(width=1224, height=792)
+    doc.save(str(pdf))
+    (tmp_path / "firm.json").write_text(json.dumps({"export": {"media_box_pt": [1224, 792], "media_box_tol_pt": 1, "raster_images_per_page": 0},
+                                                      "sheet": {"set": [], "set_order": ["G"]}}))
+    (tmp_path / "standard.json").write_text(json.dumps({"extends": "firm.json", "sheet": {"set": ["G-000"]}}))
+    assert ce.load_spec(str(tmp_path / "standard.json"))["export"]["media_box_pt"] == [1224, 792]
+    assert ce.load_spec(str(tmp_path / "standard.json"))["sheet"] == {"set": ["G-000"], "set_order": ["G"]}
+    assert ce.main(["--spec", str(tmp_path / "standard.json"), "--pdf", str(pdf)]) == 0
+
+
+def test_check_export_takes_the_media_box_from_the_layout_size(tmp_path):
+    import pymupdf
+    pdf = tmp_path / "p.pdf"
+    doc = pymupdf.open()
+    doc.new_page(width=1224, height=792)
+    doc.save(str(pdf))
+    std = {"layout": "ansi-b", "sheet": {"sizes": {"ansi-b": {"media_box_pt": [1224, 792]}, "arch-d": {"media_box_pt": [2592, 1728]}}},
+           "export": {"media_box_tol_pt": 0.5, "raster_images_per_page": 0}}
+    (tmp_path / "standard.json").write_text(json.dumps(std))
+    assert ce.main(["--spec", str(tmp_path / "standard.json"), "--pdf", str(pdf)]) == 0
+    std["layout"] = "arch-d"
+    (tmp_path / "standard.json").write_text(json.dumps(std))
+    assert ce.main(["--spec", str(tmp_path / "standard.json"), "--pdf", str(pdf)]) == 1
+
+
 # ---------- check_project ----------
 
 def make_project(tmp_path, **pj):

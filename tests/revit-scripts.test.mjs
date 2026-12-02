@@ -115,7 +115,7 @@ test('P1-4: the strip and the frame come from layout.json; no hard-coded stock g
   const shared = region(chk, 'CHECK');
   assert.match(shared, /\"strip\"/);
   assert.match(shared, /LoadLayout/);
-  assert.doesNotMatch(shared, /right_pt|width_pt|frame\.cs|"frame"/, 'no proj-1501 frame spec fields');
+  assert.doesNotMatch(shared, /right_pt|width_pt|frame\.cs|"frame"/, 'no project-specific frame spec fields');
   assert.doesNotMatch(chk + read(path.join(CORE, 'revit/apply.cs')), /expected 9 curves/, 'P1-7');
 });
 
@@ -139,7 +139,7 @@ test('P1-5/P1-6: replaces is a list; origin offset is per layout from the standa
   const probe = read(path.join(CORE, 'revit/probe.cs'));
   assert.match(probe, /offset_min/);
   assert.match(probe, /title_block_families/);
-  assert.match(probe, /a15c864/, 'header names the proj-1501 commit it was generalised from');
+  assert.match(probe, /a15c864/, 'header names the commit it was generalised from');
   assert.match(read(path.join(CORE, 'revit/check.cs')), /a15c864/);
   assert.match(read(path.join(CORE, 'revit/apply.cs')), /a15c864/);
 });
@@ -197,4 +197,9 @@ test('run.py goes rollback-first above 20 elements', () => {
   assert.equal(small.status, 0); assert.equal(big.status, 0);
   assert.doesNotMatch(small.stdout, /--rollback/);
   assert.match(big.stdout, /rollback: .*--rollback/);
+});
+
+test('paramcheck.cs walks only the categories EC_Source is bound to (sheets and Project Information have no EC_Source)', () => {
+  const s = read(path.join(EC, 'revit/paramcheck.cs'));
+  assert.match(s, /GetString\(\) == "EC_Source"/);
 });

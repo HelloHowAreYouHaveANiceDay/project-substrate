@@ -1,5 +1,5 @@
 // probe.cs -- READ-ONLY: where the title block sits on every sheet of the active model. Generalised from the
-// proj-1501 gate (a15c864).
+// project gate (a15c864).
 //
 //   bim revit exec --instance <id> --no-transaction --file .standards/project-core/revit/probe.cs
 //

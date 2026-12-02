@@ -2,7 +2,7 @@
 d580f023ba73731fad71aff837597fac4934f19f1869b4c5004d7f0ac6fbce31  .standards/ec-model/agents/AGENTS.ec-model.md
 722ac3c4c1ddb2fe53aaf27e5375a8070c9018d06cec7aa6fdfd83c936086325  .standards/ec-model/check.json
 08ecef3dba0db459f70c472752439601e7d54f8272f8e0b48cf3b640424b2660  .standards/ec-model/export/check_standard.py
-b815e33bc3a376aefa8df7affa499eac1fa5a11fb3b2a9f690190850596cc892  .standards/ec-model/firm.json
+26a37197522220d9bd9552a458f94fa7b7524759dbdacb054ccaebf2211b041e  .standards/ec-model/firm.json
 fea40537039a2ffcea1f87b385c3d0c970606c261605a10606f9d556fdd8fe90  .standards/ec-model/kit/agenda/granicus.py
 42644c6d40126218fc29a5c933f81257750796171c8af9dac81230bf48ec231f  .standards/ec-model/kit/agenda/novus.py
 a88fa8462cf34a5fb5a557018ea89025d3a53ee8f724eb0fb4754a71671e764b  .standards/ec-model/kit/copy_proto.cs
@@ -12,7 +12,7 @@ a88fa8462cf34a5fb5a557018ea89025d3a53ee8f724eb0fb4754a71671e764b  .standards/ec-
 7ad3ee5ad4a51042be6b9d895b9db986fd6a22a1ee82f35ae1588b1c750c81cc  .standards/ec-model/params/bindings.json
 7ef1d6e21a557333fc95fecc1675806b82acc95ead0d93793d3d87a34307bcc3  .standards/ec-model/qa/MODEL.md
 180263fb91f60252d805cb0207c2285d3111031c61635f96ed85880520956e93  .standards/ec-model/revit/EC-Template-2026.rte
-e12e34fc77413bc10339a69a880703e03e664c58bc7e36cdc6d58769cd589dd4  .standards/ec-model/revit/paramcheck.cs
+cc337f79086db0624c07d61853c182f3216c3fd31c94216ae18428c6a7352258  .standards/ec-model/revit/paramcheck.cs
 c9a558bb2d2edab8260a066cac53ec6fe7852255371c83c43a3516aef35b242c  .standards/ec-model/revit/phases_ui.py
 b32897fb2d870fd03a6d37885c053f94e78308f3753d08e6ea126950268bf732  .standards/ec-model/revit/sheetset.cs
 bd385d283c1e37df541d5cbd66942e4cfa6b8d6e8795967b0071785c1ca1c5a3  .standards/ec-model/revit/template.cs
