@@ -16,11 +16,10 @@
 //   a hip roof slopes every edge. A polygon row with more than 4 vertices gets full-height walls and "long mode" slope
 //   (only edges >= long_edge; all edges when none is) and a conflict line in the result: Revit's roof solver rejects some
 //   non-convex outlines, so check the log. A building whose level "<level_prefix><id>" exists is skipped (rerun-safe).
-// Rooms: created in the project's last phase, then ROOM_PHASE is set to the target phase and read back; any room that stays in
-//   another phase is listed under conflicts (the parameter is read-only on some builds).
-// Live check (Revit 2026.4, template 1.1.0): ROOM_PHASE is read-only, a new room takes the project's LAST phase (Proposed in the
-//   ec-model template), so expect one conflicts line per room until a plan view in the target phase is the active view. The
-//   script opens one outer Transaction itself (exec skips its automatic one for such a script) and one SubTransaction per building.
+// Rooms: made with NewRoom(phase) and placed with NewRoom(room, circuit) from get_PlanTopology(level, phase), so they land in the
+//   target phase without touching ROOM_PHASE (read-only). A room that ends in another phase fails that building (rolled back).
+// dry:true builds, reads areas and counts, then rolls the building back: made is 0 and the element count is unchanged.
+//   The script opens one outer Transaction itself (exec skips its automatic one for such a script) and one SubTransaction per building.
 // The roof is lifted until its top equals ground + ridge (the ridge error is reported); roof thickness is read from the type.
 using System.IO;
 using System.Text.Json;
@@ -141,12 +140,15 @@ foreach (var b in rows.EnumerateArray()) {
                 bb = roof.get_BoundingBox(null); ridgeErr = bb.Max.Z - (g + ridge);
             }
             var rpts = b.GetProperty("room_pts").EnumerateArray().ToList();
+            var topo = doc.get_PlanTopology(lvl, phase);   // circuits of the walls just made, as seen in the target phase
             for (int k = 0; k < rpts.Count; k++) {
-                var rm = doc.Create.NewRoom(lvl, new UV(rpts[k][0].GetDouble(), rpts[k][1].GetDouble()));
-                if (rm == null) throw new InvalidOperationException("room not enclosed " + k);
+                var circ = topo.GetCircuit(new UV(rpts[k][0].GetDouble(), rpts[k][1].GetDouble()));
+                if (circ == null) throw new InvalidOperationException("room not enclosed " + k);
+                var rm = doc.Create.NewRoom(phase);   // unplaced room made in the target phase, then placed in the circuit
+                rm = doc.Create.NewRoom(rm, circ);
+                if (rm == null) throw new InvalidOperationException("room not placed " + k);
                 var rph = rm.get_Parameter(BuiltInParameter.ROOM_PHASE);
-                if (rph != null && !rph.IsReadOnly) rph.Set(phase.Id);
-                if (rph == null || rph.AsElementId() != phase.Id) local.Add(id + ": room " + k + " stays in phase " + (rph == null ? "?" : rph.AsValueString()) + " (ROOM_PHASE not settable)");
+                if (rph == null || rph.AsElementId() != phase.Id) throw new InvalidOperationException("room " + k + " is in phase " + (rph == null ? "?" : rph.AsValueString()) + ", not " + phaseName);
                 string un = id + "-" + (char)('A' + k);
                 rm.Name = "UNIT"; rm.Number = un; SetS(rm, "EC_UnitNumber", un); rooms.Add(rm); created.Add(rm);
             }
@@ -157,10 +159,12 @@ foreach (var b in rows.EnumerateArray()) {
                 var cm = e.get_Parameter(BuiltInParameter.ALL_MODEL_INSTANCE_COMMENTS); if (cm != null && !cm.IsReadOnly) cm.Set(keyPrefix + id + ":" + e.Category.Name + (ck++));
                 var pc = e.get_Parameter(BuiltInParameter.PHASE_CREATED); if (pc != null && !pc.IsReadOnly) pc.Set(phase.Id);
             }
+            // read everything the report needs BEFORE commit/rollback: after a rollback the elements no longer exist
+            var areas = rooms.Select(r => Math.Round(r.Area, 0)).ToList(); int nCreated = created.Count, nRooms = rooms.Count;
             if (dry) sp.RollBack(); else { sp.Commit(); made++; }
             conflicts.AddRange(local);
-            res.Add(new { id, ridgeErr = Math.Round(ridgeErr, 3), n = created.Count, rooms = rooms.Count, area = rooms.Select(r => Math.Round(r.Area, 0)).ToList() });
-        } catch (Exception ex) { sp.RollBack(); fails.Add(id + ": " + ex.Message.Split('\n')[0]); }
+            res.Add(new { id, ridgeErr = Math.Round(ridgeErr, 3), n = nCreated, rooms = nRooms, area = areas });
+        } catch (Exception ex) { if (sp.GetStatus() == TransactionStatus.Started) sp.RollBack(); fails.Add(id + ": " + ex.Message.Split('\n')[0]); }
     }
 }
 if (dry) tx.RollBack(); else tx.Commit();

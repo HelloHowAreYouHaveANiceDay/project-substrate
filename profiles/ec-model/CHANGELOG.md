@@ -4,6 +4,12 @@ The existing-conditions overlay: sheet layouts (ANSI B 11x17, Arch D), the title
 `EC-Template-2026.rte`, `EC_*` shared parameters, the Revit scripts (sheet set, parameter check, tiled subdivisions,
 prototype copy), the lidar footprint kit, QA checklists and templates. Requires `project-core@^1`.
 
+## Unreleased
+
+- `kit/shell_from_footprint.cs`: `dry:true` reads areas and counts before the rollback and guards the catch's rollback with `GetStatus()`, so a dry run reports instead of throwing. Rooms are made with `NewRoom(phase)` and placed from `get_PlanTopology(level, phase)`, so they are Existing without the read-only `ROOM_PHASE`; a room in the wrong phase fails that building.
+- `kit/key_schedule_fill.cs`: positional method for new rows (insert, rename unmatched to `~tmp<i>`, assign CSV row i to element i), so filling 3 then 5 rows names C01-C05 and leaves none blank. Update-in-place by key is kept.
+- `kit/qa_counts.cs` (new): toposolid, subdivision, room, roof and sheet counts as JSON; `expect` fails on any drop. `qa/MODEL.md` and `subdiv_tiled.cs`: never delete SketchPlanes in bulk.
+
 ## 1.1.1
 
 - `kit/shell_from_footprint.cs`: a polygon footprint with no long edge now slopes every edge, and a flat roof stays at the eave instead of floating as a slab (#17).
