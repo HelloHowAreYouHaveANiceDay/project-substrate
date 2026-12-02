@@ -2,6 +2,7 @@
 import json
 import math
 import os
+import re
 import subprocess
 import sys
 
@@ -172,4 +173,4 @@ def test_copy_proto_header_points_to_shell_script():
 def test_no_project_data_in_new_files():
     for n in ("shell_from_footprint.cs", "key_schedule_fill.cs", "prep_buildings.py"):
         s = read(n)
-        assert "C:\\" not in s and "H:/" not in s and "/Users/" not in s, n
+        assert not re.search(r"[A-Za-z]:[\/]", s) and "/Users/" not in s, n

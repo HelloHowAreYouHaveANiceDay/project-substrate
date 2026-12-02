@@ -6,6 +6,8 @@ prototype copy), the lidar footprint kit, QA checklists and templates. Requires 
 
 ## Unreleased
 
+- `kit/shell_from_footprint.cs` + `kit/prep_buildings.py`: a building shell from its footprint (level, floor, walls, gable/hip/flat roof, party walls, unit rooms), one rollback per building, for buildings that differ in size, pitch and azimuth. Rooms are set to phase Existing. `copy_proto.cs` now says it is only for identical units on a grid.
+- `kit/key_schedule_fill.cs`: CSV rows to key elements of a key schedule (InsertRow + key name + fields), rerun-safe.
 - `sheet/fill_sheet.cs`: deletes only the notes it wrote (tagged `ec-fill` in Comments), so other `ec-` notes such as view titles survive a rerun; `args.firm` replaces the title block's static FIRM NAME (edit family + reload); `scale: "auto"` is the viewports' common scale or "AS NOTED".
 - `export/check_standard.py`: `:` in a sheet number or name is an error (Revit rejects it). MODEL-PLAN template notes it.
 - `kit/smoke_view.cs`: a drafting view with one detail line, for exercising sheet scripts without model content.

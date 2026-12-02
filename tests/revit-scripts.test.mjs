@@ -14,7 +14,8 @@ const EC = path.join(REPO, 'src/profiles/ec-model/.standards/ec-model');
 const read = (p) => fs.readFileSync(p, 'utf8').replace(/\r\n/g, '\n');
 
 const CORE_SCRIPTS = ['probe.cs', 'check.cs', 'apply.cs'];
-const EC_SCRIPTS = ['sheetset.cs', 'paramcheck.cs', 'subdiv_tiled.cs', 'copy_proto.cs'];
+const KIT_SCRIPTS = ['subdiv_tiled.cs', 'copy_proto.cs', 'shell_from_footprint.cs', 'key_schedule_fill.cs'];
+const EC_SCRIPTS = ['sheetset.cs', 'paramcheck.cs', ...KIT_SCRIPTS];
 
 function walk(dir) {
   const out = [];
@@ -84,7 +85,7 @@ test('the lexer catches a truncated script', () => {
 test('probe, check and apply live once in project-core/revit; the EC scripts live in ec-model/revit', () => {
   for (const f of CORE_SCRIPTS) assert.ok(fs.existsSync(path.join(CORE, 'revit', f)), `project-core/revit/${f}`);
   for (const f of EC_SCRIPTS) {
-    const p = f === 'subdiv_tiled.cs' || f === 'copy_proto.cs' ? path.join(EC, 'kit', f) : path.join(EC, 'revit', f);
+    const p = KIT_SCRIPTS.includes(f) ? path.join(EC, 'kit', f) : path.join(EC, 'revit', f);
     assert.ok(fs.existsSync(p), p);
   }
   for (const f of CORE_SCRIPTS) assert.ok(!fs.existsSync(path.join(EC, 'revit', f)), `${f} must not be copied into ec-model`);
