@@ -3,7 +3,7 @@
 The generic layer of an agentic, bim-cli powered project: skeleton, reference-folder tools, export checks, QA
 checklist, templates, agent fragments and the pinned exec runner.
 
-## Unreleased
+## 1.2.2
 
 - `reference/check_reference.py`: `--fix-cells` rewrites a row's `date`/`issuer`/`doc_type` cells from its file name (dry run;
   `--write` applies). `--suggest-issuers` lists issuer ids in names that the standard does not know, as a paste-ready
@@ -12,6 +12,7 @@ checklist, templates, agent fragments and the pinned exec runner.
   module (`check_export.py`, `contact.py`, `render_pdf.py`, `prep_polygons.py`, ec-model `prep_buildings.py`), so
   `uv run <script>` needs no `--with` flags.
 - `revit/check.cs` returns the report object itself instead of a JSON string, so `bim revit exec` output shows the report (E1, SB-E7).
+- `revit/check.cs` (and the shared CHECK region in `apply.cs`): `static-text-drift` compares every text in the title block family with the layout's labels and static words, so a family built from an older layout (an old baked note) is reported. It runs only under `--no-transaction` (EditFamily needs no open transaction); inside apply's transaction it is skipped (SB-E2).
 
 ## 1.2.1
 

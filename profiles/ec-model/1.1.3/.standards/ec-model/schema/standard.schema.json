@@ -1,0 +1,289 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "project-substrate/ec-model/schema/standard.schema.json",
+  "title": "standard.json (ec-model)",
+  "description": "The merged standard of an ec-model project (firm.json < client < project). Extends the project-core base.",
+  "allOf": [
+    {
+      "$ref": "project-substrate/project-core/schema/standard.base.schema.json"
+    }
+  ],
+  "type": "object",
+  "required": [
+    "profile",
+    "layout",
+    "sheet",
+    "export"
+  ],
+  "properties": {
+    "profile": {
+      "type": "string",
+      "pattern": "^ec-model@\\d+\\.\\d+\\.\\d+$"
+    },
+    "project": {
+      "type": "string"
+    },
+    "firm": {
+      "type": "object",
+      "required": [
+        "name"
+      ],
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "short": {
+          "type": "string"
+        },
+        "logo": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "web": {
+          "type": "string"
+        }
+      }
+    },
+    "preflight": {
+      "type": "object",
+      "description": "Machine-checked preconditions, run by kit/preflight.py (prints {ok, missing}). A plan says 'run preflight.py, ok:true' and never hand-checks flags.",
+      "properties": {
+        "min_versions": {
+          "type": "object",
+          "description": "{\"bim\": \"0.40.4\", \"<driver name>\": \"x.y.z\"}, from `bim --version`.",
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "verb_args": {
+          "type": "array",
+          "description": "Args a verb must list in its JSON `--help`, e.g. {verb: \"revit export\", arg: \"order\"} (a leading -- is ignored).",
+          "items": {
+            "type": "object",
+            "required": [
+              "verb",
+              "arg"
+            ],
+            "properties": {
+              "verb": {
+                "type": "string"
+              },
+              "arg": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "kit_files": {
+          "type": "array",
+          "description": "Files that must exist, relative to the .standards/ec-model directory.",
+          "items": {
+            "type": "string"
+          }
+        },
+        "forbidden": {
+          "type": "array",
+          "description": "Strings that must not appear in a file, e.g. a retired API name.",
+          "items": {
+            "type": "object",
+            "required": [
+              "file",
+              "string"
+            ],
+            "properties": {
+              "file": {
+                "type": "string"
+              },
+              "string": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    },
+    "layout": {
+      "type": "string",
+      "minLength": 1,
+      "description": "ansi-b, arch-d, or a path (relative to the project) to a layout json."
+    },
+    "sheet": {
+      "type": "object",
+      "required": [
+        "size_in"
+      ],
+      "properties": {
+        "size_in": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "sizes": {
+          "type": "object"
+        },
+        "disclaimer_sources": {
+          "type": "string",
+          "description": "What the sheet note says the model was built from, e.g. \"public records, lidar and aerial imagery\" (default). fill_sheet.cs writes it into the layout's disclaimer field. Mention drawings only when the reference manifest has a doc_type=drawing row (check_standard.py warns otherwise)."
+        },
+        "set_order": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "set": {
+          "type": "array",
+          "items": {
+            "type": [
+              "string",
+              "object"
+            ],
+            "description": "A sheet number, or {number,name,planned}. planned: true marks a sheet that does not exist yet (P1-1): a warning, an error under --final."
+          }
+        },
+        "set_planned": {
+          "type": "array",
+          "items": {
+            "type": [
+              "string",
+              "object"
+            ],
+            "description": "A sheet number, or {number,name,planned}. planned: true marks a sheet that does not exist yet (P1-1): a warning, an error under --final."
+          }
+        }
+      }
+    },
+    "export": {
+      "type": "object",
+      "required": [
+        "media_box_tol_pt",
+        "raster_images_per_page"
+      ],
+      "properties": {
+        "media_box_pt": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "media_box_tol_pt": {
+          "type": "number",
+          "minimum": 0
+        },
+        "raster_images_per_page": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "raster_waivers": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "page_labels": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "conformance": {
+          "type": "string",
+          "enum": [
+            "drawing",
+            "survey"
+          ]
+        }
+      }
+    },
+    "crs": {
+      "type": "object",
+      "properties": {
+        "epsg": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "vertical_datum": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "rule": {
+          "type": "string"
+        }
+      }
+    },
+    "origin_offsets_ft": {
+      "type": "object"
+    },
+    "gate": {
+      "type": "object",
+      "properties": {
+        "waivers": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "sheet",
+              "kind",
+              "reason"
+            ],
+            "properties": {
+              "sheet": {
+                "type": "string"
+              },
+              "element": {
+                "type": [
+                  "integer",
+                  "string"
+                ]
+              },
+              "kind": {
+                "type": "string"
+              },
+              "reason": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        }
+      }
+    },
+    "pending": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "item",
+          "status"
+        ],
+        "properties": {
+          "item": {
+            "type": "string"
+          },
+          "decision": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "open",
+              "done"
+            ]
+          }
+        }
+      }
+    }
+  }
+}

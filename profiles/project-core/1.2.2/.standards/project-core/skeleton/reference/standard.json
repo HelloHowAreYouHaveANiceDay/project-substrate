@@ -1,0 +1,11 @@
+{
+  "extends": "@firm",
+  "profile": "project",
+  "project": "<slug>",
+  "doc": "Project overrides only. Objects merge over the default standard (reference-standard.json), scalars and lists replace, a key ending '+' appends to a list. Add this project's agencies, consultants, contractors and news outlets to issuers.",
+  "issuers": {
+    "county": "County (assessor, planning, public works)",
+    "housing-authority": "Local housing authority",
+    "local-news": "Local news outlet"
+  }
+}
