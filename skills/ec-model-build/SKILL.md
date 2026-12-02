@@ -1,0 +1,51 @@
+---
+name: ec-model-build
+description: "Use when building an existing-conditions Revit model."
+---
+
+# Existing-conditions model build (public drawings + lidar via bim revit exec)
+
+**TL;DR:** Build site, then one prototype per plan type, then copies, then sheets, serially in one managed Revit instance. Write the pitfalls that apply into the project BRIEF so every slice sees them. Read `revit-via-bim` first for the exec rules.
+
+## Order of work
+Lidar and footprints, then reference intake, then `new_project.cs` from the template build, then site, prototypes, copies, sheets, export, QA (`sheet-set-qa`). Log each step in `model/LOG.md`.
+
+## Site
+- **Paving subdivisions:** a toposolid subdivision from one huge auto-digitised polygon can hang Revit. Simplify each polygon to under about 200 vertices, create them one at a time (`--rollback` first, save between batches), and skip and log any that still hang. A cut polygon recreated as one piece hangs the same way: tile it.
+- **Site plan views:** set the view range to the site's real elevation. A range left at level 0 shows only the toposolid.
+- **Property line:** the API has no property-line create, so draw a draped DirectShape polyline. Its area should match the county GIS geometry, not the assessor acreage; they often differ by 10% or more. Log that as a records conflict with both values, not a modeling error.
+- **Slabs vs ground:** slabs sit inside the toposolid; expect one overlap warning per building. Joining floors to the toposolid can hang Revit, so hide the toposolid in building views and sections.
+- **Coordinates:** put State Plane E/N on the project base point. Shared coordinates read back from Revit are rotated by grid convergence. Print coordinates on sheets from prep data or model-local values, never from the shared read-back.
+- **Phases** cannot be created or renamed through the API. Ship them in the template, or drive the Phasing dialog once and log it.
+
+## Prototypes and copies
+- Build one prototype per plan type with every element keyed in Comments (`S<n>:<building>:<key>`). Copy it to each placement with a documented local frame (origin corner, long axis +Y, rotation from grid north). Check each copy's bbox min Z minus finished floor equals the prototype's for the same key.
+- **Equal ground elevations put copies on the wrong level:** nudge duplicate levels by +0.01 ft before copying, then assert every keyed element sits on its own building's level.
+- **Level-overload placement adds the level elevation:** `NewFamilyInstance(xyz, sym, level, ...)` takes Z relative to the level; an absolute Z doubles it.
+- **Profile (gable) walls** need their base offset set to the plate, or the triangle sits on the floor.
+- **Elevation and section views** look along +BasisZ: compare each with the drawing and swap if it shows the opposite side.
+- **Orientation is unknowable from roofs alone.** Lidar and aerials fix footprint and azimuth, not which side has the entries. Take it from site-plan tags, else a stated convention, and flag each such building with a conflict id because a wrong call mirrors it.
+- **Room areas vs sheet areas:** sheet areas are usually out-to-out. Net room sums land about 88-91% of them, so write acceptance against gross or wall-centre areas.
+- **Duplicate marks:** keep the schedule mark as the Type Mark and give instances unique marks.
+- **Blank-parameter walls coinciding with keyed walls** are usually window infill nested in a hosted window. Revit will not delete them; copy the parameters from the parent instead of deleting. Delete only true duplicates.
+
+## Families vs proxies
+When real families replace DirectShape proxies, swap in place: same transform, parameters copied, proxy deleted. Tell the slice it is a swap, not invented geometry. Evidence for what is installed, strongest first: closeout package, post-bid board items, contractor photos, energy-compliance installation certificates, news and county photos, a site visit. Performance specs with "or equal" name no brand.
+
+## Sheet graphics
+- Light, print-friendly site templates: no hillshade, white ground, thin grey contours with labelled index lines, light-grey paving, buildings in solid colour by type with a black outline, halftone trees.
+- Rotate each building's plan, RCP and roof views so the building is orthogonal on the sheet, then use 1/4 in (3/16 minimum).
+- Hide site categories (property line, fences, subdivisions, massing) in building views with a filter, or site lines read as stray walls.
+- Each building sheet gets a small key plan. Unit plans use a room colour scheme with a key; tags at least 3/32 in on paper.
+- Lineweights: property line heavy dash-dot, building outlines medium-heavy, paving and fences thin, contours fine grey, trees halftone. Building labels get a white mask.
+- Trees are a real crown-on-trunk planting family sized from lidar, never cylinders.
+- Look at the contact sheet yourself. If it reads as a draft, add a graphics-polish slice before export.
+
+## Issue export
+- The deliverable is a packed bim.pdf (sidecars embedded, `bim pdf bim validate` clean), never a plain PDF. Only 2D sheets need sidecars.
+- The exporter emits pages in sheet-number order. Reorder with a post-step script (cover, G, C, A), rebuild bookmarks and page labels, then pack and validate.
+- Copy the model from its sha-verified backup, the families and the PDF to the delivery share with a README (Revit version, EPSG, "not a survey", date). Verify the model's sha256 after copying.
+- Mark `-internal` and `-shareable` versions when the reference package holds internal-only imagery.
+
+## Review renders
+Hide topography and planting in per-building review plans. Shaded 3D shows subdivisions fighting the toposolid; that is display only, so judge geometry from the hidden-line twin.
