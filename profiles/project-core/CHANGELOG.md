@@ -3,6 +3,15 @@
 The generic layer of an agentic, bim-cli powered project: skeleton, reference-folder tools, export checks, QA
 checklist, templates, agent fragments and the pinned exec runner.
 
+## 1.2.2
+
+- `reference/check_reference.py`: `--fix-cells` rewrites a row's `date`/`issuer`/`doc_type` cells from its file name (dry run;
+  `--write` applies). `--suggest-issuers` lists issuer ids in names that the standard does not know, as a paste-ready
+  `"issuers"` block for `reference/standard.json`. An unknown doc type error now lists the allowed ones.
+- PEP 723 inline metadata (`# /// script`: `requires-python`, `dependencies`) on every kit script that imports a third-party
+  module (`check_export.py`, `contact.py`, `render_pdf.py`, `prep_polygons.py`, ec-model `prep_buildings.py`), so
+  `uv run <script>` needs no `--with` flags.
+
 ## 1.2.1
 
 - `kit/run.py`: `--allow-no-doc` passthrough (scripts that run with no active document, such as `sheet/new_project.cs`). A relative

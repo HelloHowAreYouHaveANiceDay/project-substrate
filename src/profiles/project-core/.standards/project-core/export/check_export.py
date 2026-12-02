@@ -1,3 +1,9 @@
+# /// script
+# requires-python = ">=3.10"
+# dependencies = [
+#   "pypdf",
+# ]
+# ///
 """check_export.py -- check an EXPORTED package against standard.json (the add-in owns the export settings, so the
 standard states the expected output and checks it here).
 

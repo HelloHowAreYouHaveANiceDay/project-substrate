@@ -1,6 +1,7 @@
 """E3: check_reference --fix-cells / --suggest-issuers / doc types in errors; PEP 723 headers on kit scripts."""
 import ast
 import csv
+import hashlib
 import os
 import re
 import sys
@@ -14,15 +15,15 @@ sys.path.insert(0, os.path.join(CORE, "reference"))
 import check_reference as cr  # noqa: E402
 
 COLS = ["id", "title", "date", "issuer", "doc_type", "kind", "source_url", "retrieved", "local_path", "terms",
-        "supports", "status", "tier"]
+        "supports", "status", "tier", "sha256"]
 
 
 def _project(tmp_path, name, issuer, doc_type, date="2026-01-01"):
     root = tmp_path / "proj"
-    (root / "reference" / "regulatory").mkdir(parents=True)
-    (root / "reference" / "regulatory" / name).write_bytes(b"%PDF-x")
-    row = ["R001", "T", date, issuer, doc_type, "doc", "http://x", "2026-01-02", f"reference/regulatory/{name}",
-           "public", "x", "active", "A"]
+    (root / "reference" / "docs").mkdir(parents=True)
+    (root / "reference" / "docs" / name).write_bytes(b"%PDF-x")
+    row = ["R001", "T", date, issuer, doc_type, "document", "http://x", "2026-01-02", f"reference/docs/{name}",
+           "public-record", "x", "active", "T3", hashlib.sha256(b"%PDF-x").hexdigest()]
     with open(root / "reference" / "manifest.csv", "w", encoding="utf-8", newline="") as f:
         w = csv.writer(f, lineterminator="\n")
         w.writerow(COLS)

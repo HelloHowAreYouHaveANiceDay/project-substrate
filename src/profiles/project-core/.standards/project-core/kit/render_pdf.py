@@ -1,4 +1,10 @@
 #!/usr/bin/env python3
+# /// script
+# requires-python = ">=3.10"
+# dependencies = [
+#   "pymupdf",
+# ]
+# ///
 """render_pdf.py -- render PDF pages to PNG for a vision read (sheet QA).
 
   uv run --no-project --with pymupdf python .standards/project-core/kit/render_pdf.py <file.pdf> --out <dir>

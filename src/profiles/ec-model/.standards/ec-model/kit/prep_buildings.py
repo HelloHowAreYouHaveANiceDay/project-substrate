@@ -1,4 +1,10 @@
 #!/usr/bin/env python3
+# /// script
+# requires-python = ">=3.10"
+# dependencies = [
+#   "shapely",
+# ]
+# ///
 """prep_buildings.py -- turn building outlines into the rows kit/shell_from_footprint.cs reads. No Revit needed.
 
   uv run --no-project --with shapely python .standards/ec-model/kit/prep_buildings.py in.json out.json \
