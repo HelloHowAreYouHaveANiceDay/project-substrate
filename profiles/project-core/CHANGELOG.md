@@ -3,6 +3,13 @@
 The generic layer of an agentic, bim-cli powered project: skeleton, reference-folder tools, export checks, QA
 checklist, templates, agent fragments and the pinned exec runner.
 
+## Unreleased
+
+- `kit/run.py`: `--no-transaction` (passthrough to exec for saves, family loads and `OpenAndActivateDocument`; refused with
+  `--rollback-first` or `--elements` above 20) and `--quiet` (prints only ok/counts/errors; the full reply goes to `--log`).
+- `kit/prep_polygons.py`: simplify (default 1 ft) and split polygons to at most N vertices (default 150) with shapely, so
+  `subdiv_tiled.cs` never skips one.
+
 ## 1.1.0
 
 - `revit/probe.cs`, `revit/check.cs`, `revit/apply.cs`: the title-block gate, generalised. The frame and the reserved strip come
