@@ -1,0 +1,162 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "project-substrate/ec-model/schema/layout.schema.json",
+  "title": "sheet layout",
+  "type": "object",
+  "required": [
+    "name",
+    "sheet",
+    "family",
+    "border_in",
+    "strip",
+    "rows",
+    "styles",
+    "static",
+    "fields"
+  ],
+  "properties": {
+    "name": {
+      "type": "string"
+    },
+    "rev": {
+      "type": "integer"
+    },
+    "note": {
+      "type": "string"
+    },
+    "sheet": {
+      "type": "object",
+      "required": [
+        "size_in",
+        "family_template",
+        "media_box_pt"
+      ],
+      "properties": {
+        "size_in": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "family_template": {
+          "type": "string"
+        },
+        "media_box_pt": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "minItems": 2,
+          "maxItems": 2
+        }
+      }
+    },
+    "family": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_-]+$"
+    },
+    "text_prefix": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_-]+$"
+    },
+    "border_in": {
+      "type": [
+        "number",
+        "array"
+      ],
+      "items": {
+        "type": "number",
+        "minimum": 0
+      },
+      "minItems": 4,
+      "maxItems": 4,
+      "description": "A number, or [left, top, right, bottom] (P1-2)."
+    },
+    "strip": {
+      "type": "object",
+      "required": [
+        "x0",
+        "x1",
+        "pad"
+      ],
+      "properties": {
+        "x0": {
+          "type": "number"
+        },
+        "x1": {
+          "type": "number"
+        },
+        "pad": {
+          "type": "number",
+          "minimum": 0
+        }
+      }
+    },
+    "rows": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "y0",
+          "y1"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "y0": {
+            "type": "number"
+          },
+          "y1": {
+            "type": "number"
+          },
+          "split": {
+            "type": "number"
+          },
+          "label": {
+            "type": "string"
+          },
+          "label2": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "styles": {
+      "type": "object"
+    },
+    "static": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "row",
+          "style",
+          "dy",
+          "text"
+        ],
+        "properties": {
+          "row": {
+            "type": "string"
+          },
+          "style": {
+            "type": "string"
+          },
+          "dy": {
+            "type": "number"
+          },
+          "text": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "fields": {
+      "type": "object"
+    }
+  }
+}

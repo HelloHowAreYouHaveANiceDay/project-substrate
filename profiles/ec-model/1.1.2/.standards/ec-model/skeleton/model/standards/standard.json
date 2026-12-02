@@ -1,0 +1,12 @@
+{
+  "extends": "../../.standards/ec-model/firm.json",
+  "profile": "ec-model@0.0.0",
+  "project": "<slug>",
+  "layout": "ansi-b",
+  "sheet": {
+    "size_in": [17, 11],
+    "set": [
+      { "number": "A-001", "name": "Site plan", "planned": true }
+    ]
+  }
+}

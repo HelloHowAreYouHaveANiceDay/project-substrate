@@ -244,7 +244,7 @@ test('shell_from_footprint.cs places rooms in the target phase through plan topo
   const code = codeOf(read(path.join(EC, 'kit/shell_from_footprint.cs')));
   assert.match(code, /get_PlanTopology\(lvl, phase\)/);
   assert.match(code, /NewRoom\(phase\)/);
-  assert.match(code, /NewRoom\(rm, circ\)/);
+  assert.match(code, /NewRoom\(t, circ\)/);
   assert.doesNotMatch(code, /rph\.Set\(/);
   assert.doesNotMatch(code, /NewRoom\(lvl,/);
   assert.match(code, /throw new InvalidOperationException\("room " \+ k \+ " is in phase/);

@@ -4,11 +4,14 @@ The existing-conditions overlay: sheet layouts (ANSI B 11x17, Arch D), the title
 `EC-Template-2026.rte`, `EC_*` shared parameters, the Revit scripts (sheet set, parameter check, tiled subdivisions,
 prototype copy), the lidar footprint kit, QA checklists and templates. Requires `project-core@^1`.
 
-## Unreleased
+## 1.1.2
 
-- `kit/shell_from_footprint.cs`: `dry:true` reads areas and counts before the rollback and guards the catch's rollback with `GetStatus()`, so a dry run reports instead of throwing. Rooms are made with `NewRoom(phase)` and placed from `get_PlanTopology(level, phase)`, so they are Existing without the read-only `ROOM_PHASE`; a room in the wrong phase fails that building.
+- `sheet/fill_sheet.cs`: owns its notes by TYPE (`ec-fill-<style>`), not by Comments (a TextNote has no Comments parameter in Revit 2026, so every sheet threw). Other `ec-` notes such as view titles survive a rerun. New `sheet/set_firm.cs` (run with `--no-transaction`); `fill_sheet.cs` refuses `args.firm`. The layout's `disclaimer` is a field, filled from `sheet.disclaimer_sources`, and `check_standard.py` warns when it is missing.
+- `kit/prep_buildings.py`: `--shape auto` is the default (polygon when rect/outline area > 1.15; `shape_reason` on every row). A polygon with 2 units gets a party wall (on the reflex pair for a Z, an equal-area cut for an L) and one room point per unit. `kit/lidar/lidar_products.py` adds `parcel_id` to buildings.csv and trees.csv for FeatureCollection parcels.
+- `scripts/smoke-ec-model-kit.sh` (live Revit): fill_sheet twice with a foreign note, `dry:true` shells, room phase Existing, a Z outline through `--shape auto`, key fill 3 then 5 rows, qa_counts.
+- `kit/shell_from_footprint.cs`: `dry:true` reads areas and counts before the rollback and guards the catch's rollback with `GetStatus()`, so a dry run reports instead of throwing. Rooms are made with `NewRoom(phase)` and placed from `get_PlanTopology(level, phase)`, so they are Existing without the read-only `ROOM_PHASE`; a room in the wrong phase fails that building. Live fixes from the P4 smoke: walls and roof are put in the target phase and a plan view of the level (phase set) is made before the topology is read, because `NewRoom(room, circuit)` fails with "Cannot find view for the room" otherwise; circuits are picked by trying the free ones nearest the room point (`PlanTopology` has no point lookup) and kept only when `IsPointInRoom`.
 - `kit/key_schedule_fill.cs`: positional method for new rows (insert, rename unmatched to `~tmp<i>`, assign CSV row i to element i), so filling 3 then 5 rows names C01-C05 and leaves none blank. Update-in-place by key is kept.
-- `kit/qa_counts.cs` (new): toposolid, subdivision, room, roof and sheet counts as JSON; `expect` fails on any drop. `qa/MODEL.md` and `subdiv_tiled.cs`: never delete SketchPlanes in bulk.
+- `kit/qa_counts.cs` (new): toposolid, subdivision, room, roof and sheet counts as JSON; `expect` fails on any drop (compile fix from the live smoke: `Room` is `Autodesk.Revit.DB.Architecture.Room`). `qa/MODEL.md` and `subdiv_tiled.cs`: never delete SketchPlanes in bulk.
 
 ## 1.1.1
 

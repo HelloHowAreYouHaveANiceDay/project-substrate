@@ -18,7 +18,7 @@ int N(BuiltInCategory c) => new FilteredElementCollector(doc).OfCategory(c).Wher
 var counts = new SortedDictionary<string, int> {
     ["toposolids"] = N(BuiltInCategory.OST_Toposolid),
     ["subdivisions"] = N(BuiltInCategory.OST_Subdivision),
-    ["rooms"] = new FilteredElementCollector(doc).OfCategory(BuiltInCategory.OST_Rooms).WhereElementIsNotElementType().Cast<Room>().Count(r => r.Area > 0),
+    ["rooms"] = new FilteredElementCollector(doc).OfCategory(BuiltInCategory.OST_Rooms).WhereElementIsNotElementType().Cast<Autodesk.Revit.DB.Architecture.Room>().Count(r => r.Area > 0),
     ["roofs"] = N(BuiltInCategory.OST_Roofs),
     ["sheets"] = new FilteredElementCollector(doc).OfClass(typeof(ViewSheet)).GetElementCount(),
 };

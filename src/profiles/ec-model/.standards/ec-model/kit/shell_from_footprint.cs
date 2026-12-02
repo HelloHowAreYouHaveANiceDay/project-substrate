@@ -139,14 +139,38 @@ foreach (var b in rows.EnumerateArray()) {
                 var bb = roof.get_BoundingBox(null); double dz = (g + ridge) - bb.Max.Z; rbo.Set(g + eave - ff + dz); doc.Regenerate();
                 bb = roof.get_BoundingBox(null); ridgeErr = bb.Max.Z - (g + ridge);
             }
+            // walls and roof must be in the target phase BEFORE the plan topology is read: circuits only see elements of that phase
+            foreach (var e in created) { var pc0 = e.get_Parameter(BuiltInParameter.PHASE_CREATED); if (pc0 != null && !pc0.IsReadOnly) pc0.Set(phase.Id); }
+            doc.Regenerate();
+            // NewRoom(room, circuit) needs a plan view of the level in the target phase ("Cannot find view for the room" otherwise)
+            var pv = new FilteredElementCollector(doc).OfClass(typeof(ViewPlan)).Cast<ViewPlan>()
+                .FirstOrDefault(v => !v.IsTemplate && v.ViewType == ViewType.FloorPlan && v.GenLevel != null && v.GenLevel.Id == lvl.Id);
+            if (pv == null) {
+                var vft = new FilteredElementCollector(doc).OfClass(typeof(ViewFamilyType)).Cast<ViewFamilyType>().First(x => x.ViewFamily == ViewFamily.FloorPlan);
+                pv = ViewPlan.Create(doc, vft.Id, lvl.Id);
+            }
+            var vph = pv.get_Parameter(BuiltInParameter.VIEW_PHASE); if (vph != null && !vph.IsReadOnly) vph.Set(phase.Id);
+            doc.Regenerate();
             var rpts = b.GetProperty("room_pts").EnumerateArray().ToList();
             var topo = doc.get_PlanTopology(lvl, phase);   // circuits of the walls just made, as seen in the target phase
             for (int k = 0; k < rpts.Count; k++) {
-                var circ = topo.GetCircuit(new UV(rpts[k][0].GetDouble(), rpts[k][1].GetDouble()));
-                if (circ == null) throw new InvalidOperationException("room not enclosed " + k);
-                var rm = doc.Create.NewRoom(phase);   // unplaced room made in the target phase, then placed in the circuit
-                rm = doc.Create.NewRoom(rm, circ);
-                if (rm == null) throw new InvalidOperationException("room not placed " + k);
+                double ru = rpts[k][0].GetDouble(), rv = rpts[k][1].GetDouble();
+                // PlanTopology has no point lookup: try the free circuits nearest (by their inside point) to the room point first and keep
+                // the room only when it contains the point (a wrong guess is deleted and the next circuit tried)
+                var cands = topo.Circuits.Cast<PlanCircuit>().Where(c => !c.IsRoomLocated)
+                    .OrderBy(c => { var q = c.GetPointInside(); return (q.U - ru) * (q.U - ru) + (q.V - rv) * (q.V - rv); }).ToList();
+                if (cands.Count == 0) throw new InvalidOperationException("room not enclosed " + k);
+                Autodesk.Revit.DB.Architecture.Room rm = null;
+                string dbg = "";
+                foreach (var circ in cands) {
+                    var t = doc.Create.NewRoom(phase);   // unplaced room made in the target phase, then placed in the circuit
+                    t = doc.Create.NewRoom(t, circ);
+                    doc.Regenerate();
+                    if (t != null) dbg += " [area " + Math.Round(t.Area, 1) + " loc " + ((t.Location as LocationPoint) != null ? ((t.Location as LocationPoint).Point.X + "," + (t.Location as LocationPoint).Point.Y) : "?") + "]";
+                    if (t != null && t.IsPointInRoom(new XYZ(ru, rv, lvl.Elevation + 1.0))) { rm = t; break; }
+                    if (t != null) doc.Delete(t.Id);
+                }
+                if (rm == null) throw new InvalidOperationException("room not placed " + k + " pt " + ru + "," + rv + " cands " + cands.Count + dbg);
                 var rph = rm.get_Parameter(BuiltInParameter.ROOM_PHASE);
                 if (rph == null || rph.AsElementId() != phase.Id) throw new InvalidOperationException("room " + k + " is in phase " + (rph == null ? "?" : rph.AsValueString()) + ", not " + phaseName);
                 string un = id + "-" + (char)('A' + k);
