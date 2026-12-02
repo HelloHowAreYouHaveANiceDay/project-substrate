@@ -17,7 +17,7 @@ test('new --type core makes a project that passes the gate', () => {
   const r = sub(['new', d, '--type', 'core', '--name', 'demo']);
   assert.equal(r.status, 0, r.stdout + r.stderr);
   for (const f of ['project.json', 'BRIEF.md', 'AGENTS.md', 'CLAUDE.md', '.gitignore', '.gitattributes', '.standards.json',
-    'reference/manifest.csv', 'reference/standard.json', 'reference/measured/.gitattributes', 'issued/.gitattributes',
+    'reference/manifest.csv', 'reference/standard.json', 'reference/.gitattributes', 'issued/.gitattributes',
     '.standards/check.mjs', '.standards/project-core/check.json', 'work/notes/.gitkeep', 'model/.gitkeep']) {
     assert.ok(fs.existsSync(path.join(d, f)), `missing ${f}`);
   }

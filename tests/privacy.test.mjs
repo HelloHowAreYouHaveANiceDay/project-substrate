@@ -12,7 +12,7 @@ const tmp = () => fs.mkdtempSync(path.join(os.tmpdir(), 'privacy-'));
 const gate = (args, env = {}) => spawnSync(process.execPath, [GATE, ...args], { encoding: 'utf8', env: { ...process.env, SUBSTRATE_DENYLIST: '', ...env } });
 
 // Fixture values are assembled at run time so this test file itself stays clean.
-const win = 'C:' + '/Users/x';
+const win = 'C:' + '/Us' + 'ers/x';
 const ip = ['192', '168', '1', '5'].join('.');
 const token = 'gh' + 'p_' + 'a'.repeat(36);
 const apn = ['123', '456', '789'].join('-');
@@ -21,13 +21,13 @@ const secretWord = 'zebrafish' + 'quartz';
 function fixture() {
   const d = tmp();
   fs.writeFileSync(path.join(d, 'leak.txt'), [`path ${win}/proj`, `host ${ip}`, `tok ${token}`, `apn ${apn}`, `name ${secretWord} here`, ''].join('\n'));
-  fs.writeFileSync(path.join(d, 'deny.txt'), `# private list\n${secretWord}\n`);
+  fs.writeFileSync(d + '-deny.txt', `# private list\n${secretWord}\n`);
   return d;
 }
 
 test('five seeded leaks give exactly five hits', () => {
   const d = fixture();
-  const r = gate(['--root', d, '--no-git', '--denylist', path.join(d, 'deny.txt'), '--json']);
+  const r = gate(['--root', d, '--no-git', '--denylist', d + '-deny.txt', '--json']);
   const j = JSON.parse(r.stdout);
   assert.equal(r.status, 1);
   assert.equal(j.hits.length, 5, JSON.stringify(j.hits));
@@ -36,7 +36,7 @@ test('five seeded leaks give exactly five hits', () => {
 
 test('a denylist hit never prints the word', () => {
   const d = fixture();
-  const r = gate(['--root', d, '--no-git', '--denylist', path.join(d, 'deny.txt')]);
+  const r = gate(['--root', d, '--no-git', '--denylist', d + '-deny.txt']);
   assert.ok(!r.stdout.includes(secretWord));
   assert.match(r.stdout, /denylist#1/);
 });

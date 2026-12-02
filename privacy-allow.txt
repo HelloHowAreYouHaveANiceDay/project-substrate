@@ -1,0 +1,3 @@
+# <path-glob>:<pattern-id>:<reason>. Every line needs a reason; reviewers see this file in the diff.
+package-lock.json:email:npm lockfile ssh remote URLs, not a persons address
+.standards/sdlc-docs/docs.mjs:win-path:vendored standards file; comment describing Windows path handling, no real path
