@@ -1,0 +1,21 @@
+{
+  "profile": "ec-model",
+  "version": "0.0.0",
+  "requires": [
+    "project-core@^1"
+  ],
+  "commands": [
+    {
+      "id": "standard",
+      "tool": "standard",
+      "run": [
+        "uv",
+        "run",
+        "--no-project",
+        "python",
+        ".standards/ec-model/export/check_standard.py",
+        "model/standards/standard.json"
+      ]
+    }
+  ]
+}

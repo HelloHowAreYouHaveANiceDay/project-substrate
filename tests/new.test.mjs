@@ -50,10 +50,10 @@ test('new rejects a bad name, an unknown type and an absolute or escaping --mode
   assert.match(abs.stderr, /relative/);
 });
 
-test('an overlay type whose profile is not released yet fails with a clear message', () => {
-  const r = sub(['new', path.join(scratch(), 'd'), '--type', 'ec-model', '--name', 'x']);
+test('an overlay type with no release and no working copy fails with a clear message', () => {
+  const r = sub(['new', path.join(scratch(), 'd'), '--type', 'design-project', '--name', 'x']);
   assert.equal(r.status, 1);
-  assert.match(r.stderr, /ec-model.*not released/);
+  assert.match(r.stderr, /design-project.*not released/);
 });
 
 test('describe --json lists types and released profiles', () => {
