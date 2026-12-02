@@ -96,3 +96,72 @@ def test_other_products_written(products):
     assert (products / "trees.csv").exists()
     s = json.loads((products / "summary.json").read_text())
     assert s["buildings_lidar"] == 1 and s["footprints"] == 1
+
+
+# --- SB-P8: a FeatureCollection --parcel gives every building and tree a parcel_id -------------------------------------
+
+def make_two_box_tile(path, ox, oy):
+    """Two 40x30 ft gable boxes 60 m apart (UTM metres), one in each of two square parcels."""
+    import laspy
+    rng = np.random.default_rng(11)
+    centres = (-30.0, 30.0)
+    gx, gy = np.meshgrid(np.arange(-70, 70, 0.5), np.arange(-40, 40, 0.5))
+    gx = gx.ravel() + rng.uniform(-.1, .1, gx.size); gy = gy.ravel() + rng.uniform(-.1, .1, gy.size)
+    bl, bw = BOX_FT[0] * 0.3048, BOX_FT[1] * 0.3048
+    keep = np.ones(gx.size, bool)
+    for c in centres:
+        keep &= ~((np.abs(gx - c) < bl / 2) & (np.abs(gy) < bw / 2))
+    gx, gy = gx[keep], gy[keep]
+    gz = 100.0 + 0.0 * gx
+    xs, ys, zs = [gx], [gy], [gz]
+    rx, ry = np.meshgrid(np.arange(-bl / 2, bl / 2, 0.25), np.arange(-bw / 2, bw / 2, 0.25))
+    rx = rx.ravel(); ry = ry.ravel()
+    rise = (EAVE_FT + (RIDGE_FT - EAVE_FT) * (1 - np.abs(ry) / (bw / 2))) * 0.3048
+    for c in centres:
+        xs.append(rx + c); ys.append(ry); zs.append(100.0 + rise)
+    x, y, z = np.concatenate(xs), np.concatenate(ys), np.concatenate(zs)
+    cls = np.r_[np.full(gx.size, 2, "u1"), np.full(rx.size * 2, 1, "u1")]
+    hdr = laspy.LasHeader(point_format=1, version="1.2")
+    hdr.scales = [0.001, 0.001, 0.001]
+    hdr.offsets = [ox, oy, 0.0]
+    las = laspy.LasData(hdr)
+    las.x = ox + x; las.y = oy + y; las.z = z
+    las.classification = cls
+    las.return_number = np.ones(x.size, "u1"); las.number_of_returns = np.ones(x.size, "u1")
+    las.write(path)
+
+    def sq(cx):
+        return [[ox + cx - 25, oy - 25], [ox + cx + 25, oy - 25], [ox + cx + 25, oy + 25], [ox + cx - 25, oy + 25], [ox + cx - 25, oy - 25]]
+    return sq(centres[0]), sq(centres[1])
+
+
+def run_two_parcels(tmp_path, props_w, props_e):
+    if UV is None:
+        pytest.skip("uv not on PATH")
+    ox, oy = 560000.0, 4180000.0
+    tiles = tmp_path / "tiles"; tiles.mkdir()
+    west, east = make_two_box_tile(str(tiles / "tile.laz"), ox, oy)
+    fc = {"type": "FeatureCollection", "features": [
+        {"type": "Feature", "properties": props_w, "geometry": {"type": "Polygon", "coordinates": [west]}},
+        {"type": "Feature", "properties": props_e, "geometry": {"type": "Polygon", "coordinates": [east]}}]}
+    pf = tmp_path / "parcels.geojson"; pf.write_text(json.dumps(fc))
+    out = tmp_path / "out"
+    r = subprocess.run([UV, "run", "--script", SCRIPT, "--parcel", str(pf), "--parcel-epsg", "32610",
+                        "--epsg", "32610", "--laz", str(tiles), "--out", str(out)],
+                       capture_output=True, text=True, timeout=900)
+    assert r.returncode == 0, r.stdout + r.stderr
+    return list(csv.DictReader(open(out / "buildings.csv", encoding="utf-8"))), out
+
+
+def test_featurecollection_parcel_gives_buildings_parcel_id(tmp_path):
+    rows, _ = run_two_parcels(tmp_path, {"apn": "111-001"}, {"apn": "222-002"})
+    assert len(rows) == 2
+    by_x = sorted(rows, key=lambda r: float(r["cx"]))
+    assert [r["parcel_id"] for r in by_x] == ["111-001", "222-002"]
+
+
+def test_parcel_id_falls_back_to_id_then_index(tmp_path):
+    rows, out = run_two_parcels(tmp_path, {"id": "west"}, {})
+    by_x = sorted(rows, key=lambda r: float(r["cx"]))
+    assert [r["parcel_id"] for r in by_x] == ["west", "1"]
+    assert "parcel_id" in open(out / "trees.csv", encoding="utf-8").readline()

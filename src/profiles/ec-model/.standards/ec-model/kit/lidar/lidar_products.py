@@ -29,6 +29,8 @@ Outputs (in --out)
   contours.geojson contour lines, WGS84, `elev_ft` and `major` (every 5th interval)
   footprints.geojson  lidar roof outlines whose centroid is inside the parcel, WGS84, `id` matches buildings.csv
   buildings.csv    one row per building: centroid, size, long-axis azimuth, eave/ridge/ground height (ft)
+  (both csv files carry `parcel_id`: with a FeatureCollection --parcel, the apn (else id, else index) of the feature
+  containing the building/tree centroid; otherwise empty)
   trees.csv        tree tops at least --tree-min-ft tall inside the buffered parcel
   summary.json     counts and the parameters used
 
@@ -99,6 +101,33 @@ def read_geojson_geoms(path):
     if not geoms:
         raise SystemExit(f"{path}: no geometry")
     return unary_union(geoms)
+
+
+def read_parcel_ids(path):
+    """[(parcel_id, shapely geom)] when `path` is a FeatureCollection, else [].
+
+    parcel_id is the feature's properties.apn, else properties.id, else its index."""
+    from shapely.geometry import shape
+    with open(path, encoding="utf-8") as f:
+        gj = json.load(f)
+    if gj.get("type") != "FeatureCollection":
+        return []
+    out = []
+    for i, x in enumerate(gj["features"]):
+        if not x.get("geometry"):
+            continue
+        pr = x.get("properties") or {}
+        pid = next((str(pr[k]) for k in ("apn", "id") if pr.get(k) not in (None, "")), str(i))
+        out.append((pid, shape(x["geometry"])))
+    return out
+
+
+def parcel_id_of(pt, parcels):
+    """parcel_id of the first parcel containing the point, else ''."""
+    for pid, g in parcels:
+        if pt.within(g):
+            return pid
+    return ""
 
 
 def reproject(geom, src_epsg, dst_epsg):
@@ -330,7 +359,7 @@ def write_csv(path, rows, keys=None):
 
 
 BUILDING_KEYS = ["id", "source", "external_id", "cx", "cy", "lon", "lat", "area_sf", "length_ft", "width_ft",
-                 "long_axis_az_deg", "ridge_az_deg", "eave_ft", "ridge_ft", "ground_elev_ft", "npts"]
+                 "long_axis_az_deg", "ridge_az_deg", "eave_ft", "ridge_ft", "ground_elev_ft", "npts", "parcel_id"]
 
 
 def run(args):
@@ -341,6 +370,7 @@ def run(args):
     from pyproj import CRS
     m_per_unit = float(CRS.from_epsg(args.epsg).axis_info[0].unit_conversion_factor)
     parcel = reproject(parcel_raw, args.parcel_epsg, args.epsg)
+    parcels = [(pid, reproject(g, args.parcel_epsg, args.epsg)) for pid, g in read_parcel_ids(args.parcel)]
     aoi = parcel.buffer(args.buffer_m / m_per_unit)
     ctx = Ctx(args, parcel, aoi)
 
@@ -378,7 +408,8 @@ def run(args):
                     length_ft=round(L, 1), width_ft=round(W, 1), long_axis_az_deg=round(az, 0),
                     ridge_az_deg=round(m["rid_az"], 0) if ok and m["rid_az"] == m["rid_az"] else "",
                     eave_ft=round(m["eave"], 1) if ok else "", ridge_ft=round(m["ridge"], 1) if ok else "",
-                    ground_elev_ft=round(m["ground"], 1) if ok else "", npts=m["npts"] if ok else 0)
+                    ground_elev_ft=round(m["ground"], 1) if ok else "", npts=m["npts"] if ok else 0,
+                    parcel_id=parcel_id_of(p.centroid, parcels))
 
     rows, used_ext = [], set()
     for k, q in enumerate(kept):
@@ -409,9 +440,10 @@ def run(args):
             continue
         lo, la = ctx.to4326(x, y)
         trows.append(dict(id=f"T{len(trows):03d}", lon=round(lo, 7), lat=round(la, 7), x=round(x, 2), y=round(y, 2),
-                          height_ft=round(h, 1), crown_sf=round(cr), in_parcel=parcel.contains(Point(x, y))))
+                          height_ft=round(h, 1), crown_sf=round(cr), in_parcel=parcel.contains(Point(x, y)),
+                          parcel_id=parcel_id_of(Point(x, y), parcels)))
     write_csv(os.path.join(args.out, "trees.csv"), trows,
-              ["id", "lon", "lat", "x", "y", "height_ft", "crown_sf", "in_parcel"])
+              ["id", "lon", "lat", "x", "y", "height_ft", "crown_sf", "in_parcel", "parcel_id"])
 
     summary = dict(tiles_used=used, tiles_found=len(files), epsg=args.epsg, buildings_lidar=n_lidar,
                    buildings_external_only=len(rows) - n_lidar, footprints=len(feats), trees=len(trows),

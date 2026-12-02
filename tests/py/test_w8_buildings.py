@@ -183,3 +183,84 @@ def test_shell_polygon_without_a_sloped_edge_never_floats_a_flat_roof():
     assert "slopeEdge" in s and "every edge slopes" in s
     assert "if (!anySlope) kind = \"flat\"" in s
     assert s.index("slopeEdge[i] =") < s.index("double topAbs")
+
+
+# --- SB-P7: --shape auto, polygon party wall and per-half room points --------------------------------------------------
+
+# a Z: two 40x20 bars offset by 20 ft along x, overlapping 20 ft; reflex vertices at (20,20) and (40,20)
+Z_OUTLINE = [[0, 0], [40, 0], [40, 20], [60, 20], [60, 40], [20, 40], [20, 20], [0, 20]]
+L_OUTLINE = [[0, 0], [60, 0], [60, 20], [20, 20], [20, 60], [0, 60]]  # one reflex vertex
+NEAR_RECT = [[0, 0], [60, 0], [60, 20], [30, 21.5], [0, 20]]  # rect_area / outline_area about 1.05
+
+
+def _auto(outline, units, **kw):
+    import prep_buildings as pb
+    d = dict(id="Z", outline=outline, ground=100.0, eave=9.0, ridge=15.0, roof="gable", units=units)
+    d.update(kw)
+    return pb.prep([d], shape="auto")[0]
+
+
+def _halves(row):
+    """Split the wall ring along the party segment (extended 0.5 ft each end); returns the two shapely parts."""
+    import math
+    from shapely.geometry import LineString, Polygon
+    from shapely.ops import split
+    (a, b), = row["party"]
+    n = math.hypot(b[0] - a[0], b[1] - a[1])
+    d = ((b[0] - a[0]) / n * 0.5, (b[1] - a[1]) / n * 0.5)
+    cut = LineString([(a[0] - d[0], a[1] - d[1]), (b[0] + d[0], b[1] + d[1])])
+    parts = list(split(Polygon(row["walls"]), cut).geoms)
+    assert len(parts) == 2
+    return parts
+
+
+def _one_point_per_half(row, parts):
+    from shapely.geometry import Point
+    assert len(row["room_pts"]) == 2
+    for part in parts:
+        assert sum(1 for p in row["room_pts"] if part.buffer(0.01).contains(Point(p))) == 1
+
+
+def test_auto_z_with_two_units_is_polygon_with_party_between_reflex_vertices():
+    pytest.importorskip("shapely")
+    row = _auto(Z_OUTLINE, 2)
+    assert row["shape"] == "polygon" and row["shape_reason"]
+    assert len(row["party"]) == 1
+    # the party wall runs along the line through the two reflex vertices (20,20)-(40,20), trimmed to the wall centrelines
+    (a, b), = row["party"]
+    assert abs(a[1] - 20.0) < 0.01 and abs(b[1] - 20.0) < 0.01
+    assert 20.0 <= min(a[0], b[0]) < 24.0 and 36.0 < max(a[0], b[0]) <= 40.0
+    parts = _halves(row)
+    assert abs(parts[0].area - parts[1].area) / max(p.area for p in parts) < 0.10
+    _one_point_per_half(row, parts)
+
+
+def test_auto_l_with_two_units_cuts_into_halves_within_10_percent():
+    pytest.importorskip("shapely")
+    row = _auto(L_OUTLINE, 2)
+    assert row["shape"] == "polygon" and len(row["party"]) == 1
+    parts = _halves(row)
+    assert abs(parts[0].area - parts[1].area) / max(p.area for p in parts) < 0.10
+    _one_point_per_half(row, parts)
+
+
+def test_auto_near_rect_stays_rect():
+    row = _auto(NEAR_RECT, 2)
+    assert row["shape"] == "rect" and row["shape_reason"]
+    assert len(row["party"]) == 1 and len(row["room_pts"]) == 2
+
+
+def test_auto_is_the_cli_default(tmp_path):
+    pytest.importorskip("shapely")
+    src = tmp_path / "in.json"; out = tmp_path / "out.json"
+    src.write_text(json.dumps([dict(id="Z", outline=Z_OUTLINE, ground=100.0, eave=9.0, ridge=15.0, units=2)]))
+    r = subprocess.run([sys.executable, os.path.join(KIT, "prep_buildings.py"), str(src), str(out)], capture_output=True, text=True)
+    assert r.returncode == 0, r.stderr
+    assert json.loads(out.read_text())[0]["shape"] == "polygon"
+
+
+def test_explicit_shape_rect_is_forced():
+    import prep_buildings as pb
+    d = dict(id="Z", outline=Z_OUTLINE, ground=100.0, eave=9.0, ridge=15.0, units=2)
+    row = pb.prep([d], shape="rect")[0]
+    assert row["shape"] == "rect" and row["shape_reason"] == "forced"
