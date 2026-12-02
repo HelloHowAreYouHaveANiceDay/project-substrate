@@ -7,7 +7,8 @@
 //         "view_name":"<name for the scratch plan, {target}>","copies":[{"target":"<id>","proto":"<id>","dx":ft,"dy":ft,"set":{"EC_BuildingId":"<id>"}}]}
 // Prototype elements are the ones whose Comments start with "<key_prefix><proto>:". Each copy's Comments are rewritten to
 // "<key_prefix><target>:<rest>" so a rerun finds them; "set" writes string parameters on every keyed element. "dry":true rolls each copy back.
-// Translation only (no rotation). One transaction per copy; a failed copy is rolled back and reported, the rest go on.
+// Translation only (no rotation): use it only for identical units on a grid. For buildings that differ in size, pitch or
+// azimuth, build each shell from its footprint with kit/shell_from_footprint.cs. One transaction per copy; a failed copy is rolled back and reported, the rest go on.
 using System.IO;
 using System.Text.Json;
 
