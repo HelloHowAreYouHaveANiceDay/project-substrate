@@ -4,8 +4,9 @@ Agentic project substrate for [bim-cli](https://github.com/HelloHowAreYouHaveANi
 standards-format kit that gives every agent-run, bim-cli powered project the same skeleton, checks and
 agent rules. Public, Apache-2.0.
 
-**Status:** `project-core@1.0.0` is released. The `ec-model` and `design-project` overlays, the skills and the
-Revit scripts land in later slices.
+**Status:** `project-core@1.0.0` is released. The `ec-model` overlay scaffold is in but not released yet: `new`
+snapshots the working copy as `ec-model@0.0.0`. The Revit scripts, lidar kit, `.rte`, `design-project` overlay and
+skills land in later slices.
 
 ## What is here
 
@@ -23,6 +24,14 @@ Profiles:
   `.gitattributes`). `sync.mjs` requires it, and a test asserts it equals the pinned standards release.
 - `project-core`: skeleton, reference-folder tools, export checks (`check_export.py`), kit scripts
   (`run.py`, `contact.py`, `render_pdf.py`), templates, QA checklist, schemas, agent fragments.
+
+- `ec-model` (overlay, working copy only): sheet layouts (`layout-ansi-b.json` 11x17 default, `layout-arch-d.json`)
+  and the title-block scripts (`titleblock.cs`, `project_template.cs`, `new_project.cs`, `fill_sheet.cs`, `build.sh`),
+  `firm.json` (placeholder firm fields), `schema/` (standard and layout), `export/check_standard.py`, `params/` (the
+  `EC_*` shared parameters and category bindings), templates (MODEL-PLAN, SITE-VISIT, PRA), `qa/MODEL.md`, reference
+  agenda crawlers (`kit/agenda/`), rules E1-E10, and the skeleton (`BRIEF.md`, `NEXT.md`,
+  `model/standards/standard.json`). `node substrate.mjs new <dir> --type ec-model --name <NAME> [--size ansi-b|arch-d]`
+  gives a project that passes `node .standards/check.mjs` (which runs `check_standard.py`).
 
 The skeleton ships inside the profile (`.standards/project-core/skeleton/`, so it is version-matched) and
 `substrate.mjs new` copies it into the project; files named `dot_x` become `.x`.

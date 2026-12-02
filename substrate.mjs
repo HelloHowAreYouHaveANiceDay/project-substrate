@@ -10,6 +10,7 @@
 // git init and commits. It refuses a non-empty directory. `adopt` only plans (--dry-run is required):
 // it lists moves, files to add, and conflicts, and never writes into the project.
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -53,11 +54,33 @@ export function profilesFor(type, released) {
   });
 }
 
-function syncPath() {
-  const cands = [process.env.STANDARDS_DIR && path.join(process.env.STANDARDS_DIR, 'sync.mjs'), path.join(REPO, 'node_modules', 'standards', 'sync.mjs')].filter(Boolean);
+function standardsFile(...rel) {
+  const cands = [process.env.STANDARDS_DIR && path.join(process.env.STANDARDS_DIR, ...rel), path.join(REPO, 'node_modules', 'standards', ...rel)].filter(Boolean);
   const f = cands.find((c) => fs.existsSync(c));
-  if (!f) fail('standards sync.mjs not found: run `npm ci` in the project-substrate clone (or set STANDARDS_DIR)');
+  if (!f) fail(`standards ${rel.join('/')} not found: run \`npm ci\` in the project-substrate clone (or set STANDARDS_DIR)`);
   return f;
+}
+const syncPath = () => standardsFile('sync.mjs');
+
+// An overlay that has a working copy in src/profiles but no release yet (ec-model before its first release) is
+// snapshotted as 0.0.0 into a throwaway kit, so `new` works from a clone. Released profiles are always preferred.
+function devKit(names) {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'substrate-devkit-'));
+  fs.cpSync(path.join(REPO, 'profiles'), path.join(tmp, 'profiles'), { recursive: true });
+  for (const n of names) {
+    fs.cpSync(path.join(REPO, 'src', 'profiles', n), path.join(tmp, 'src', 'profiles', n), { recursive: true });
+    fs.mkdirSync(path.join(tmp, 'profiles', n), { recursive: true });
+    fs.writeFileSync(path.join(tmp, 'profiles', n, 'CHANGELOG.md'), `# ${n}
+
+## 0.0.0
+
+- Unreleased working copy.
+`);
+    const r = spawnSync(process.execPath, [standardsFile('scripts', 'release.mjs'), n, '0.0.0', '--kit-root', tmp], { encoding: 'utf8' });
+    if (r.status !== 0) fail(`could not snapshot the ${n} working copy:
+${r.stdout}${r.stderr}`);
+  }
+  return tmp;
 }
 
 function walk(dir, rel = '') {
@@ -102,9 +125,12 @@ export async function cmdNew(argv, out = console) {
   if (/^([A-Za-z]:|[\\/]|~)/.test(model) || model.replaceAll('\\', '/').split('/').includes('..')) fail(`--model must be relative to the project dir and stay inside it (got ${JSON.stringify(model)})`);
   const dir = path.resolve(dirArg);
   if (fs.existsSync(dir) && fs.readdirSync(dir).length) fail(`${dir} is not empty`);
-  const profiles = profilesFor(type, releasedProfiles());
+  const released = releasedProfiles();
+  const dev = ['base', 'project-core', TYPES[type].overlay].filter((n) => n && !released[n]?.length && fs.existsSync(path.join(REPO, 'src', 'profiles', n)));
+  const profiles = profilesFor(type, { ...released, ...Object.fromEntries(dev.map((n) => [n, ['0.0.0']])) });
   fs.mkdirSync(dir, { recursive: true });
-  const kit = o.kit || pathToFileURL(REPO).href;
+  const kit = o.kit || pathToFileURL(dev.length ? devKit(dev) : REPO).href;
+  if (dev.length) out.log(`substrate: ${dev.join(', ')} not released yet; using a 0.0.0 snapshot of the working copy`);
   const r = spawnSync(process.execPath, [syncPath(), 'init', ...profiles, '--kit', kit, '--root', dir], { encoding: 'utf8' });
   if (r.status !== 0) fail(`sync.mjs init failed:\n${r.stdout}${r.stderr}`);
   // sync wrote .standards.json with kit = the default; point it at this kit so `sync` and `bump` follow the substrate
@@ -119,6 +145,7 @@ export async function cmdNew(argv, out = console) {
     const buf = fs.readFileSync(src);
     fs.writeFileSync(dst, buf.includes(0) ? buf : Buffer.from(subst(buf.toString('utf8'), o.name)));
   }
+  if (TYPES[type].standard) patchStandard(dir, TYPES[type].overlay, profiles[profiles.length - 1], o.size);
   const ag = path.join(dir, 'AGENTS.md');
   const agText = fs.readFileSync(ag, 'utf8');
   if (!agText.includes(AGENTS_LINE)) fs.writeFileSync(ag, `${agText.replace(/\s*$/, '')}\n\n${AGENTS_LINE}\n`);
@@ -133,6 +160,22 @@ export async function cmdNew(argv, out = console) {
   out.log(`substrate: created ${dir} (${profiles.join(', ')})`);
   out.log('next: cd into it, run `node .standards/check.mjs`, then `bim project status`; read BRIEF.md and fill it in.');
   return 0;
+}
+
+// The skeleton's model/standards/standard.json is a template: pin it to the vendored overlay and the chosen sheet size.
+function patchStandard(dir, overlay, profile, size) {
+  const f = path.join(dir, 'model', 'standards', 'standard.json');
+  if (!fs.existsSync(f)) return;
+  const std = JSON.parse(fs.readFileSync(f, 'utf8'));
+  std.profile = profile;
+  const key = size || 'ansi-b';
+  const lf = path.join(dir, '.standards', overlay, 'sheet', `layout-${key}.json`);
+  if (fs.existsSync(lf)) {
+    std.layout = key;
+    std.sheet = { ...std.sheet, size_in: JSON.parse(fs.readFileSync(lf, 'utf8')).sheet.size_in };
+  }
+  fs.writeFileSync(f, `${JSON.stringify(std, null, 2)}
+`);
 }
 
 export function planAdopt(dir, type, released = releasedProfiles()) {

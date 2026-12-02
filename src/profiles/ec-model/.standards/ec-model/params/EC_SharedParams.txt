@@ -1,0 +1,35 @@
+# This is a Revit shared parameter file.
+# Generated from bindings.json. Do not edit by hand.
+*META	VERSION	MINVERSION
+META	2	1
+*GROUP	ID	NAME
+GROUP	1	EC
+GROUP	2	EC product data
+*PARAM	GUID	NAME	DATATYPE	DATACATEGORY	GROUP	VISIBLE	DESCRIPTION	USERMODIFIABLE	HIDEWHENNOVALUE
+PARAM	200b800a-a0dc-52f4-b694-091ed52db668	EC_BuildingId	TEXT		1	1	Stable building id (project-defined)	1	0
+PARAM	173ce0cd-47b8-5622-bc72-97a65371869f	EC_BuildingType	TEXT		1	1	Building type code	1	0
+PARAM	f55a26d9-6c99-5b6c-b6c6-5791f69850f3	EC_UnitNumber	TEXT		1	1	Unit number or label	1	0
+PARAM	1fa33f94-1659-5e8d-bb96-efad52961917	EC_UnitType	TEXT		1	1	Unit type code	1	0
+PARAM	c11fa347-59d7-595c-8307-649decb4415f	EC_UnitCount	INTEGER		1	1	Units in the building	1	0
+PARAM	ffda0f54-21b7-5fa1-9154-ac306f72ba98	EC_ConstructionYear	TEXT		1	1	Year built, as stated by the source	1	0
+PARAM	8d4535f5-c34b-559e-9716-caf16e9398b0	EC_RemodelPhase	TEXT		1	1	Remodel or addition phase	1	0
+PARAM	31cbcce9-e892-59bb-87be-9e50e19aef82	EC_ProjectPhase	TEXT		1	1	Project phase	1	0
+PARAM	c8c67ebe-bcda-5870-85ac-108db5e66922	EC_APN	TEXT		1	1	Parcel id (as the assessor writes it)	1	0
+PARAM	17d4fa58-158f-5134-859e-30a52ec78315	EC_Source	TEXT		1	1	Manifest id and page or sheet the value came from	1	0
+PARAM	4de461b4-a55a-59e2-b7fc-1f11ebd6d992	EC_Confidence	TEXT		1	1	Confidence code: measured, drawn, inferred, assumed	1	0
+PARAM	addd42c2-a20a-5756-b05c-64c7deb2929d	EC_ConflictIds	TEXT		1	1	Conflict rows this element is part of	1	0
+PARAM	f5f45750-cf94-5725-94db-e1d1f880bd99	EC_PositionTol_ft	NUMBER		1	1	Horizontal position tolerance, feet	1	0
+PARAM	8e35127c-6738-5494-925c-167e01e6e56c	EC_LidarEave_ft	NUMBER		1	1	Eave height from lidar, feet	1	0
+PARAM	db7fd5c4-2c9a-5bfb-a21f-45f6312c8451	EC_LidarRidge_ft	NUMBER		1	1	Ridge height from lidar, feet	1	0
+PARAM	848f5adc-967d-5290-b7a4-29b06dc0d7bd	EC_GroundElev_ft	NUMBER		1	1	Ground elevation at the footprint, feet	1	0
+PARAM	508e799a-541d-5a57-b7bc-1cd862db204a	EC_LOD	INTEGER		1	1	Level of detail (100, 200, 300)	1	0
+PARAM	925d390e-0c90-5137-b48b-f58ba7499d0c	EC_InParcel	YESNO		1	1	Inside the study parcel	1	0
+PARAM	60778dc6-9d5a-5d91-afdf-b971df0aa8d0	EC_Context	YESNO		1	1	Context only: not part of the study site	1	0
+PARAM	598df403-612e-5eda-9a28-4357e38414ff	EC_Notes	TEXT		1	1	Free notes	1	0
+PARAM	6cd96797-fb57-5f51-97f8-f18e602554d2	EC_SheetConflicts	TEXT		1	1	Conflicts shown on a sheet	1	0
+PARAM	0851dd1a-0e7d-5e05-9579-a8d44192d082	EC_ModelVersion	TEXT		1	1	Model version stamp	1	0
+PARAM	ec639f98-0ca1-53aa-95e7-b129475d95f6	EC_IssueStatus	TEXT		1	1	Issue status text for the title strip	1	0
+PARAM	a1d1bdfa-fa7f-5d53-aebc-06b48f711a51	EC_Manufacturer	TEXT		2	1	Manufacturer, from the installed-product record	1	0
+PARAM	ec035e13-193b-57a5-b928-8e2f1127c2f0	EC_Model	TEXT		2	1	Model number	1	0
+PARAM	2dd69bf8-7344-5277-94f0-160f31d9104f	EC_SpecSection	TEXT		2	1	Specification section	1	0
+PARAM	ae86e552-8b6d-563b-9917-38b3ee441589	EC_ProductStatus	TEXT		2	1	Installed, removed, unverified	1	0
