@@ -1,0 +1,93 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "project-substrate/design-project/schema/standard.schema.json",
+  "title": "standard.json (design-project)",
+  "description": "The merged standard of a design-project (firm.json < client < project). Extends the project-core base. The stamp section is optional (decision D4 is open).",
+  "allOf": [{ "$ref": "project-substrate/project-core/schema/standard.base.schema.json" }],
+  "type": "object",
+  "required": ["profile", "sheet", "frame", "export"],
+  "properties": {
+    "profile": { "type": "string", "pattern": "^design-project@\\d+\\.\\d+\\.\\d+$" },
+    "standard": { "type": "string", "description": "A free label for the standard." },
+    "schema": { "type": "integer", "minimum": 1 },
+    "sheet": {
+      "type": "object",
+      "required": ["size_in", "set"],
+      "properties": {
+        "size_in": { "type": "array", "items": { "type": "number" }, "minItems": 2, "maxItems": 2 },
+        "set": { "type": "array", "items": { "type": ["string", "object"] } }
+      }
+    },
+    "frame": {
+      "type": "object",
+      "required": ["family"],
+      "properties": {
+        "family": { "type": "string", "minLength": 1 },
+        "template": { "type": "string", "description": "Path of the family template the frame is built from. Host-specific: set it in the project, never in the public default." },
+        "replaces": { "type": "array", "items": { "type": "string" } },
+        "origin_offset_ft": { "type": "array", "items": { "type": "number" }, "minItems": 2, "maxItems": 2 },
+        "border": { "type": "object", "properties": { "inset_in": { "type": "number", "minimum": 0 }, "style": { "type": "string" } } },
+        "region": {
+          "type": "object",
+          "description": "The reserved strip.",
+          "properties": {
+            "right_pt": { "type": "number" },
+            "width_pt": { "type": "number", "minimum": 0 },
+            "top_pt": { "type": "number" },
+            "bottom_pt": { "type": "number" }
+          }
+        },
+        "reserved_line": {
+          "type": "object",
+          "properties": {
+            "subcategory": { "type": "string" },
+            "weight": { "type": "number" },
+            "rgb": { "type": "array", "items": { "type": "integer", "minimum": 0 }, "minItems": 3, "maxItems": 3 }
+          }
+        }
+      }
+    },
+    "gate": {
+      "type": "object",
+      "properties": {
+        "waivers": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["sheet", "reason"],
+            "properties": {
+              "sheet": { "type": "string" },
+              "element": { "type": "integer" },
+              "kind": { "type": "string" },
+              "reason": { "type": "string", "minLength": 1 }
+            }
+          }
+        }
+      }
+    },
+    "stamp_layout": { "type": "string", "description": "Optional (D4). Name of the stamp layout; stamp scripts are project-owned in v0.1." },
+    "stamp_config": { "type": "string", "description": "Optional (D4). Path of the stamp config, relative to the standard." },
+    "export": {
+      "type": "object",
+      "required": ["media_box_pt", "media_box_tol_pt"],
+      "properties": {
+        "media_box_pt": { "type": "array", "items": { "type": "number" }, "minItems": 2, "maxItems": 2 },
+        "media_box_tol_pt": { "type": "number", "minimum": 0 },
+        "raster_images_per_page": { "type": "integer", "minimum": 0 },
+        "raster_waivers": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "pending": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["item", "status"],
+        "properties": {
+          "item": { "type": "string" },
+          "decision": { "type": "string" },
+          "status": { "type": "string", "enum": ["open", "done", "dropped"] }
+        }
+      }
+    }
+  }
+}

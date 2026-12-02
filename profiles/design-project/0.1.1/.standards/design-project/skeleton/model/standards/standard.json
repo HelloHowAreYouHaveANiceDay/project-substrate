@@ -1,0 +1,10 @@
+{
+  "extends": "../../.standards/design-project/firm.json",
+  "profile": "design-project@0.0.0",
+  "project": "<slug>",
+  "sheet": {
+    "size_in": [36, 24],
+    "set": ["A101"]
+  },
+  "frame": { "family": "STD Frame" }
+}
