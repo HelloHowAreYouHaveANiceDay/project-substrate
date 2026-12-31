@@ -1,0 +1,60 @@
+{
+  "schema": "ci-record/1",
+  "key": "e1f7b2ac32a53c518feb0eb1edc127388238b4366f149e1c3c16e82ffab5bd4f",
+  "tree": "42b6c868183f22a00afa47b45ae1cc78f821d300",
+  "commit": "e7dea134518bd90519dd73e91e72d73f47b04039",
+  "base": "54ebc0ef7b750b00bdcd77c3cf11cc128819446b",
+  "ci_local_version": "1.6.0",
+  "toolchain": {
+    "os": "macos",
+    "arch": "arm64",
+    "probes": {
+      "node": "22.24.0",
+      "uv": "0.13.13"
+    }
+  },
+  "manifest_sha256": "a74c909ae99385f60acf1a97931386ff5a6a18de93ae99d9aa3d4f09e1f710f5",
+  "os": "macos",
+  "host": "Mac.tail8088ee.ts.net",
+  "signer": "hermes@mac1",
+  "created": "2026-12-31T21:37:34Z",
+  "outcome": "pass",
+  "reason": null,
+  "suites": [
+    {
+      "id": "standards",
+      "required": true,
+      "status": "passed",
+      "duration_s": 0.2,
+      "log_sha256": "1ef3adcdfe959fe734847044cb06401f91ec2bf6a26e7bee8529c3eaf73961d9"
+    },
+    {
+      "id": "privacy",
+      "required": true,
+      "status": "passed",
+      "duration_s": 0.3,
+      "log_sha256": "57c587205fe206e114a9b59278256f9cac6b7bc4ae8a5e3366d9dba1edb4fce9"
+    },
+    {
+      "id": "node-tests",
+      "required": true,
+      "status": "passed",
+      "duration_s": 2.8,
+      "log_sha256": "fb1e76865b38d353100f3e34b5cc6c68bba8f34660bb584a8323e609c04dc89c"
+    },
+    {
+      "id": "py-tests",
+      "required": true,
+      "status": "passed",
+      "duration_s": 23.1,
+      "log_sha256": "13dcbed8e5c2fefbafef7198612038b15ec9ee591308330518020ea7ed58fa79"
+    },
+    {
+      "id": "secret-scan",
+      "required": true,
+      "status": "passed",
+      "duration_s": 0.2,
+      "log_sha256": "9269bafd329fde13fe49447cb98aefffee37f9896238ce73a2ee2e90c05cbd12"
+    }
+  ]
+}
