@@ -1,1 +1,2 @@
+record.macos.mac1.json: pass signer=hermes@mac1 host=Mac.tail8088ee.ts.net created=2026-12-31T15:31:24Z
 record.windows.win1.json: pass signer=hermes@win1 host=DESKTOP-E3QEBQB created=2026-12-31T15:21:51Z
