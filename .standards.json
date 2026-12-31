@@ -1,9 +1,17 @@
 {
-  "kit": "https://raw.githubusercontent.com/HelloHowAreYouHaveANiceDay/standards/main",
-  "profiles": {
-    "base": "1.0.0",
-    "sdlc-docs": "1.1.0",
-    "repo-gate": "2.0.0",
-    "ci-local": "1.6.0"
+  "schema": 2,
+  "components": {
+    "base": {
+      "version": "1.0.0"
+    },
+    "ci-local": {
+      "version": "1.6.0"
+    },
+    "repo-gate": {
+      "version": "2.0.0"
+    },
+    "sdlc-docs": {
+      "version": "1.1.0"
+    }
   }
 }
